@@ -193,7 +193,8 @@ func GeminiHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *typ
 		return openaiErr
 	}
 
-	postConsumeQuota(c, info, usage.(*dto.Usage), "")
+	//postConsumeQuota(c, info, usage.(*dto.Usage), "")
+	_ = usage
 	return nil
 }
 
@@ -292,6 +293,7 @@ func GeminiEmbeddingHandler(c *gin.Context, info *relaycommon.RelayInfo) (newAPI
 		return openaiErr
 	}
 
-	postConsumeQuota(c, info, usage.(*dto.Usage), "")
+	_ = usage
+	//postConsumeQuota(c, info, usage.(*dto.Usage), "")
 	return nil
 }

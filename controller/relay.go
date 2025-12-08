@@ -10,7 +10,6 @@ import (
 
 	"github.com/asjfoajs/new-api-learning/common"
 	"github.com/asjfoajs/new-api-learning/constant"
-	"github.com/asjfoajs/new-api-learning/dto"
 	"github.com/asjfoajs/new-api-learning/logger"
 	"github.com/asjfoajs/new-api-learning/middleware"
 	"github.com/asjfoajs/new-api-learning/model"
@@ -150,12 +149,12 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 	// 	}
 	// }
 
-	defer func() {
-		// Only return quota if downstream failed and quota was actually pre-consumed
-		if newAPIError != nil && relayInfo.FinalPreConsumedQuota != 0 {
-			service.ReturnPreConsumedQuota(c, relayInfo)
-		}
-	}()
+	//defer func() {
+	//	// Only return quota if downstream failed and quota was actually pre-consumed
+	//	if newAPIError != nil && relayInfo.FinalPreConsumedQuota != 0 {
+	//		service.ReturnPreConsumedQuota(c, relayInfo)
+	//	}
+	//}()
 
 	for i := 0; i <= common.RetryTimes; i++ {
 		channel, err := getChannel(c, originalModel, i)
@@ -184,7 +183,8 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 			return
 		}
 
-		processChannelError(c, *types.NewChannelError(channel.Id, channel.Type, channel.Name, channel.ChannelInfo.IsMultiKey, common.GetContextKeyString(c, constant.ContextKeyChannelKey), channel.GetAutoBan()), newAPIError)
+		//processChannelError(c, *types.NewChannelError(channel.Id, channel.Type, channel.Name, channel.ChannelInfo.IsMultiKey, common.GetContextKeyString(c, constant.ContextKeyChannelKey), channel.GetAutoBan()), newAPIError)
+		//processChannelError(c, *types.NewChannelError(channel.Id, channel.Type, channel.Name, channel.ChannelInfo.IsMultiKey, common.GetContextKeyString(c, constant.ContextKeyChannelKey), channel.GetAutoBan()), newAPIError)
 
 		if !shouldRetry(c, newAPIError, common.RetryTimes-i) {
 			break
@@ -439,52 +439,52 @@ func processChannelError(c *gin.Context, channelError types.ChannelError, err *t
 //	}
 //}
 
-func taskRelayHandler(c *gin.Context, relayInfo *relaycommon.RelayInfo) *dto.TaskError {
-	var err *dto.TaskError
-	switch relayInfo.RelayMode {
-	case relayconstant.RelayModeSunoFetch, relayconstant.RelayModeSunoFetchByID, relayconstant.RelayModeVideoFetchByID:
-		err = relay.RelayTaskFetch(c, relayInfo.RelayMode)
-	default:
-		err = relay.RelayTaskSubmit(c, relayInfo)
-	}
-	return err
-}
-
-func shouldRetryTaskRelay(c *gin.Context, channelId int, taskErr *dto.TaskError, retryTimes int) bool {
-	if taskErr == nil {
-		return false
-	}
-	if retryTimes <= 0 {
-		return false
-	}
-	if _, ok := c.Get("specific_channel_id"); ok {
-		return false
-	}
-	if taskErr.StatusCode == http.StatusTooManyRequests {
-		return true
-	}
-	if taskErr.StatusCode == 307 {
-		return true
-	}
-	if taskErr.StatusCode/100 == 5 {
-		// 超时不重试
-		if taskErr.StatusCode == 504 || taskErr.StatusCode == 524 {
-			return false
-		}
-		return true
-	}
-	if taskErr.StatusCode == http.StatusBadRequest {
-		return false
-	}
-	if taskErr.StatusCode == 408 {
-		// azure处理超时不重试
-		return false
-	}
-	if taskErr.LocalError {
-		return false
-	}
-	if taskErr.StatusCode/100 == 2 {
-		return false
-	}
-	return true
-}
+//func taskRelayHandler(c *gin.Context, relayInfo *relaycommon.RelayInfo) *dto.TaskError {
+//	var err *dto.TaskError
+//	switch relayInfo.RelayMode {
+//	case relayconstant.RelayModeSunoFetch, relayconstant.RelayModeSunoFetchByID, relayconstant.RelayModeVideoFetchByID:
+//		err = relay.RelayTaskFetch(c, relayInfo.RelayMode)
+//	default:
+//		err = relay.RelayTaskSubmit(c, relayInfo)
+//	}
+//	return err
+//}
+//
+//func shouldRetryTaskRelay(c *gin.Context, channelId int, taskErr *dto.TaskError, retryTimes int) bool {
+//	if taskErr == nil {
+//		return false
+//	}
+//	if retryTimes <= 0 {
+//		return false
+//	}
+//	if _, ok := c.Get("specific_channel_id"); ok {
+//		return false
+//	}
+//	if taskErr.StatusCode == http.StatusTooManyRequests {
+//		return true
+//	}
+//	if taskErr.StatusCode == 307 {
+//		return true
+//	}
+//	if taskErr.StatusCode/100 == 5 {
+//		// 超时不重试
+//		if taskErr.StatusCode == 504 || taskErr.StatusCode == 524 {
+//			return false
+//		}
+//		return true
+//	}
+//	if taskErr.StatusCode == http.StatusBadRequest {
+//		return false
+//	}
+//	if taskErr.StatusCode == 408 {
+//		// azure处理超时不重试
+//		return false
+//	}
+//	if taskErr.LocalError {
+//		return false
+//	}
+//	if taskErr.StatusCode/100 == 2 {
+//		return false
+//	}
+//	return true
+//}

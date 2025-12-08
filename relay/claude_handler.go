@@ -15,7 +15,6 @@ import (
 	"github.com/asjfoajs/new-api-learning/service"
 	"github.com/asjfoajs/new-api-learning/setting/model_setting"
 	"github.com/asjfoajs/new-api-learning/types"
-
 	"github.com/gin-gonic/gin"
 )
 
@@ -161,6 +160,8 @@ func ClaudeHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *typ
 		return newAPIError
 	}
 
-	service.PostClaudeConsumeQuota(c, info, usage.(*dto.Usage))
+	//service.PostClaudeConsumeQuota(c, info, usage.(*dto.Usage))
+
+	_ = usage
 	return nil
 }

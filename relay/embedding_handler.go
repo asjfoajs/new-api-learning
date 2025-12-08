@@ -74,6 +74,7 @@ func EmbeddingHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *
 		service.ResetStatusCode(newAPIError, statusCodeMappingStr)
 		return newAPIError
 	}
-	postConsumeQuota(c, info, usage.(*dto.Usage), "")
+	//postConsumeQuota(c, info, usage.(*dto.Usage), "")
+	_ = usage
 	return nil
 }

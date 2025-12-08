@@ -119,17 +119,17 @@ func ImageHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *type
 		usage.(*dto.Usage).PromptTokens = int(request.N)
 	}
 
-	quality := "standard"
-	if request.Quality == "hd" {
-		quality = "hd"
-	}
+	//quality := "standard"
+	//if request.Quality == "hd" {
+	//	quality = "hd"
+	//}
 
-	var logContent string
-
-	if len(request.Size) > 0 {
-		logContent = fmt.Sprintf("大小 %s, 品质 %s, 张数 %d", request.Size, quality, request.N)
-	}
-
-	postConsumeQuota(c, info, usage.(*dto.Usage), logContent)
+	//var logContent string
+	//
+	//if len(request.Size) > 0 {
+	//	logContent = fmt.Sprintf("大小 %s, 品质 %s, 张数 %d", request.Size, quality, request.N)
+	//}
+	//
+	//postConsumeQuota(c, info, usage.(*dto.Usage), logContent)
 	return nil
 }

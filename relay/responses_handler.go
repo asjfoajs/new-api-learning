@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 
 	"github.com/asjfoajs/new-api-learning/common"
 	"github.com/asjfoajs/new-api-learning/dto"
@@ -104,10 +103,11 @@ func ResponsesHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *
 		return newAPIError
 	}
 
-	if strings.HasPrefix(info.OriginModelName, "gpt-4o-audio") {
-		service.PostAudioConsumeQuota(c, info, usage.(*dto.Usage), "")
-	} else {
-		postConsumeQuota(c, info, usage.(*dto.Usage), "")
-	}
+	_ = usage
+	//if strings.HasPrefix(info.OriginModelName, "gpt-4o-audio") {
+	//	service.PostAudioConsumeQuota(c, info, usage.(*dto.Usage), "")
+	//} else {
+	//	postConsumeQuota(c, info, usage.(*dto.Usage), "")
+	//}
 	return nil
 }

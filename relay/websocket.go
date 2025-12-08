@@ -3,7 +3,6 @@ package relay
 import (
 	"fmt"
 
-	"github.com/asjfoajs/new-api-learning/dto"
 	relaycommon "github.com/asjfoajs/new-api-learning/relay/common"
 	"github.com/asjfoajs/new-api-learning/service"
 	"github.com/asjfoajs/new-api-learning/types"
@@ -41,6 +40,7 @@ func WssHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *types.
 		service.ResetStatusCode(newAPIError, statusCodeMappingStr)
 		return newAPIError
 	}
-	service.PostWssConsumeQuota(c, info, info.UpstreamModelName, usage.(*dto.RealtimeUsage), "")
+	_ = usage
+	//service.PostWssConsumeQuota(c, info, info.UpstreamModelName, usage.(*dto.RealtimeUsage), "")
 	return nil
 }

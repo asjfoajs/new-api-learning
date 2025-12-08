@@ -9,6 +9,7 @@ import (
 	"github.com/asjfoajs/new-api-learning/common"
 	"github.com/asjfoajs/new-api-learning/logger"
 	"github.com/asjfoajs/new-api-learning/middleware"
+	"github.com/asjfoajs/new-api-learning/model"
 	"github.com/asjfoajs/new-api-learning/router"
 
 	"github.com/gin-gonic/gin"
@@ -67,6 +68,9 @@ func main() {
 
 	// 启动服务器
 	err := server.Run(":" + port)
+
+	//初始化自己写的假数据
+	model.InitChannelCache()
 	if err != nil {
 		common.FatalLog("failed to start HTTP server: " + err.Error())
 	}

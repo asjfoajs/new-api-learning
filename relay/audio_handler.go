@@ -11,7 +11,6 @@ import (
 	"github.com/asjfoajs/new-api-learning/relay/helper"
 	"github.com/asjfoajs/new-api-learning/service"
 	"github.com/asjfoajs/new-api-learning/types"
-
 	"github.com/gin-gonic/gin"
 )
 
@@ -68,7 +67,8 @@ func AudioHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *type
 		return newAPIError
 	}
 
-	postConsumeQuota(c, info, usage.(*dto.Usage), "")
+	_ = usage
+	//postConsumeQuota(c, info, usage.(*dto.Usage), "")
 
 	return nil
 }
