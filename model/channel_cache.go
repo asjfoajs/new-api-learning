@@ -24,10 +24,12 @@ func InitChannelCache() {
 	model2channels = map[string][]int{
 		"qwen3-max": {1, 2, 3},
 	}
+	baseUrl := "https://dashscope.aliyuncs.com/compatible-mode"
+	key := "**********"
 	channelsIDM = map[int]*Channel{
-		1: {Id: 1, Name: "channel1", Status: common.ChannelStatusEnabled, Weight: &weight1, Priority: &priority1},
-		2: {Id: 2, Name: "channel2", Status: common.ChannelStatusEnabled, Weight: &weight2, Priority: &priority2},
-		3: {Id: 3, Name: "channel3", Status: common.ChannelStatusEnabled, Weight: &weight3, Priority: &priority3},
+		1: {Id: 1, Name: "channel1", Status: common.ChannelStatusEnabled, Weight: &weight1, Priority: &priority1, BaseURL: &baseUrl, Key: key},
+		2: {Id: 2, Name: "channel2", Status: common.ChannelStatusEnabled, Weight: &weight2, Priority: &priority2, BaseURL: &baseUrl, Key: key},
+		3: {Id: 3, Name: "channel3", Status: common.ChannelStatusEnabled, Weight: &weight3, Priority: &priority3, BaseURL: &baseUrl, Key: key},
 	}
 }
 

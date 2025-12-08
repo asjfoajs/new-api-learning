@@ -11,6 +11,7 @@ import (
 	"github.com/asjfoajs/new-api-learning/middleware"
 	"github.com/asjfoajs/new-api-learning/model"
 	"github.com/asjfoajs/new-api-learning/router"
+	"github.com/asjfoajs/new-api-learning/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -66,11 +67,12 @@ func main() {
 	common.SysLog("  POST /v1/completions")
 	common.SysLog("  POST /v1/chat/completions")
 
+	//初始化自己写的假数据
+	model.InitChannelCache()
+	service.InitHttpClient()
 	// 启动服务器
 	err := server.Run(":" + port)
 
-	//初始化自己写的假数据
-	model.InitChannelCache()
 	if err != nil {
 		common.FatalLog("failed to start HTTP server: " + err.Error())
 	}

@@ -37,6 +37,7 @@ func SetRelayRouter(router *gin.Engine) {
 // @Accept json
 // @Produce json
 // @Param Authorization header string false "可选，Bearer <token>"
+
 // @Param request body map[string]interface{} true "OpenAI ChatCompletion 请求体"
 // @Success 200 {object} map[string]interface{} "非流式 JSON 响应"
 // @Success 200 {string} string "text/event-stream 流式响应"
