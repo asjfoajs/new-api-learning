@@ -1,9 +1,9 @@
 package router
 
 import (
-	"github.com/QuantumNous/new-api-learning/controller"
-	"github.com/QuantumNous/new-api-learning/middleware"
-	"github.com/QuantumNous/new-api-learning/types"
+	"github.com/asjfoajs/new-api-learning/controller"
+	"github.com/asjfoajs/new-api-learning/middleware"
+	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/gin-gonic/gin"
 )

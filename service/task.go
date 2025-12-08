@@ -3,7 +3,7 @@ package service
 import (
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/constant"
 )
 
 func CoverTaskActionToModelName(platform constant.TaskPlatform, action string) string {

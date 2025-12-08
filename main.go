@@ -6,10 +6,10 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/logger"
-	"github.com/QuantumNous/new-api-learning/middleware"
-	"github.com/QuantumNous/new-api-learning/router"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/logger"
+	"github.com/asjfoajs/new-api-learning/middleware"
+	"github.com/asjfoajs/new-api-learning/router"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"

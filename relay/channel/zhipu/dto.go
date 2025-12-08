@@ -3,7 +3,7 @@ package zhipu
 import (
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/dto"
+	"github.com/asjfoajs/new-api-learning/dto"
 )
 
 type ZhipuMessage struct {

@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/setting/operation_setting"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/setting/operation_setting"
 
 	"github.com/bytedance/gopkg/util/gopool"
 	"github.com/gin-gonic/gin"

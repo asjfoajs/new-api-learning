@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/constant"
 
 	"golang.org/x/image/webp"
 )

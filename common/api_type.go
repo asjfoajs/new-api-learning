@@ -1,6 +1,6 @@
 package common
 
-import "github.com/QuantumNous/new-api-learning/constant"
+import "github.com/asjfoajs/new-api-learning/constant"
 
 // ChannelType2APIType 渠道类型和适配器类型的关系
 func ChannelType2APIType(channelType int) (int, bool) {

@@ -7,11 +7,11 @@ import (
 	"math"
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/dto"
-	"github.com/QuantumNous/new-api-learning/logger"
-	relayconstant "github.com/QuantumNous/new-api-learning/relay/constant"
-	"github.com/QuantumNous/new-api-learning/types"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/dto"
+	"github.com/asjfoajs/new-api-learning/logger"
+	relayconstant "github.com/asjfoajs/new-api-learning/relay/constant"
+	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/gin-gonic/gin"
 )

@@ -1,6 +1,6 @@
 package system_setting
 
-import "github.com/QuantumNous/new-api-learning/setting/config"
+import "github.com/asjfoajs/new-api-learning/setting/config"
 
 type OIDCSettings struct {
 	Enabled               bool   `json:"enabled"`

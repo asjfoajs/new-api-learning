@@ -1,6 +1,6 @@
 package siliconflow
 
-import "github.com/QuantumNous/new-api-learning/dto"
+import "github.com/asjfoajs/new-api-learning/dto"
 
 type SFTokens struct {
 	InputTokens  int `json:"input_tokens"`

@@ -1,6 +1,6 @@
 package ali
 
-import "github.com/QuantumNous/new-api-learning/dto"
+import "github.com/asjfoajs/new-api-learning/dto"
 
 type AliMessage struct {
 	Content any    `json:"content"`

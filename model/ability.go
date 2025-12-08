@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/QuantumNous/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/common"
 
 	"github.com/samber/lo"
 	"gorm.io/gorm"

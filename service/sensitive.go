@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning/dto"
-	"github.com/QuantumNous/new-api-learning/setting"
+	"github.com/asjfoajs/new-api-learning/dto"
+	"github.com/asjfoajs/new-api-learning/setting"
 )
 
 func CheckSensitiveMessages(messages []dto.Message) ([]string, error) {

@@ -1,6 +1,6 @@
 package system_setting
 
-import "github.com/QuantumNous/new-api-learning/setting/config"
+import "github.com/asjfoajs/new-api-learning/setting/config"
 
 type FetchSetting struct {
 	EnableSSRFProtection   bool     `json:"enable_ssrf_protection"` // 是否启用SSRF防护

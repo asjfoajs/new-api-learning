@@ -1,6 +1,6 @@
 package perplexity
 
-import "github.com/QuantumNous/new-api-learning/dto"
+import "github.com/asjfoajs/new-api-learning/dto"
 
 func requestOpenAI2Perplexity(request dto.GeneralOpenAIRequest) *dto.GeneralOpenAIRequest {
 	messages := make([]dto.Message, 0, len(request.Messages))

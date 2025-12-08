@@ -1,6 +1,6 @@
 package cloudflare
 
-import "github.com/QuantumNous/new-api-learning/dto"
+import "github.com/asjfoajs/new-api-learning/dto"
 
 type CfRequest struct {
 	Messages    []dto.Message `json:"messages,omitempty"`

@@ -7,13 +7,13 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/dto"
-	relaycommon "github.com/QuantumNous/new-api-learning/relay/common"
-	"github.com/QuantumNous/new-api-learning/relay/helper"
-	"github.com/QuantumNous/new-api-learning/service"
-	"github.com/QuantumNous/new-api-learning/setting/model_setting"
-	"github.com/QuantumNous/new-api-learning/types"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/dto"
+	relaycommon "github.com/asjfoajs/new-api-learning/relay/common"
+	"github.com/asjfoajs/new-api-learning/relay/helper"
+	"github.com/asjfoajs/new-api-learning/service"
+	"github.com/asjfoajs/new-api-learning/setting/model_setting"
+	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/gin-gonic/gin"
 )

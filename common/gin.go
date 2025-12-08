@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/constant"
 
 	"github.com/gin-gonic/gin"
 )

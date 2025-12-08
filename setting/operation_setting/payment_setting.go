@@ -1,6 +1,6 @@
 package operation_setting
 
-import "github.com/QuantumNous/new-api-learning/setting/config"
+import "github.com/asjfoajs/new-api-learning/setting/config"
 
 type PaymentSetting struct {
 	AmountOptions  []int           `json:"amount_options"`

@@ -10,9 +10,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/dto"
-	"github.com/QuantumNous/new-api-learning/setting/system_setting"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/dto"
+	"github.com/asjfoajs/new-api-learning/setting/system_setting"
 )
 
 // WebhookPayload webhook 通知的负载数据

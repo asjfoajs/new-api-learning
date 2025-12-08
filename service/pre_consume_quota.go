@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/logger"
-	"github.com/QuantumNous/new-api-learning/model"
-	relaycommon "github.com/QuantumNous/new-api-learning/relay/common"
-	"github.com/QuantumNous/new-api-learning/types"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/logger"
+	"github.com/asjfoajs/new-api-learning/model"
+	relaycommon "github.com/asjfoajs/new-api-learning/relay/common"
+	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/bytedance/gopkg/util/gopool"
 	"github.com/gin-gonic/gin"

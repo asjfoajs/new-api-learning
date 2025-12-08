@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"sync"
 
-	"github.com/QuantumNous/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/common"
 )
 
 var defaultCacheRatio = map[string]float64{

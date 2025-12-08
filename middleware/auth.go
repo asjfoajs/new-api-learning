@@ -6,11 +6,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning-learning/common"
-	"github.com/QuantumNous/new-api-learning-learning/constant"
-	"github.com/QuantumNous/new-api-learning-learning/model"
-	"github.com/QuantumNous/new-api-learning-learning/service"
-	"github.com/QuantumNous/new-api-learning-learning/setting/ratio_setting"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/model"
+	"github.com/asjfoajs/new-api-learning/service"
+	"github.com/asjfoajs/new-api-learning/setting/ratio_setting"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"

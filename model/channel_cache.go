@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/constant"
-	"github.com/QuantumNous/new-api-learning/setting/ratio_setting"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/setting/ratio_setting"
 )
 
 var group2model2channels map[string]map[string][]int // enabled channel

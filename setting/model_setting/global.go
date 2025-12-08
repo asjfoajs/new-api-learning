@@ -3,7 +3,7 @@ package model_setting
 import (
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning/setting/config"
+	"github.com/asjfoajs/new-api-learning/setting/config"
 )
 
 type GlobalSettings struct {

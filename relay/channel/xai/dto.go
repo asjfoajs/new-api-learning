@@ -1,6 +1,6 @@
 package xai
 
-import "github.com/QuantumNous/new-api-learning/dto"
+import "github.com/asjfoajs/new-api-learning/dto"
 
 // ChatCompletionResponse represents the response from XAI chat completion API
 type ChatCompletionResponse struct {

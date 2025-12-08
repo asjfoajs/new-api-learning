@@ -3,7 +3,7 @@ package middleware
 import (
 	"context"
 
-	"github.com/QuantumNous/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/common"
 	"github.com/gin-gonic/gin"
 )
 

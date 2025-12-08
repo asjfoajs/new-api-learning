@@ -10,16 +10,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/model"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/model"
 	"github.com/gin-gonic/gin"
 	"github.com/pkg/errors"
 
-	"github.com/QuantumNous/new-api-learning/constant"
-	"github.com/QuantumNous/new-api-learning/dto"
-	"github.com/QuantumNous/new-api-learning/relay/channel"
-	relaycommon "github.com/QuantumNous/new-api-learning/relay/common"
-	"github.com/QuantumNous/new-api-learning/service"
+	"github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/dto"
+	"github.com/asjfoajs/new-api-learning/relay/channel"
+	relaycommon "github.com/asjfoajs/new-api-learning/relay/common"
+	"github.com/asjfoajs/new-api-learning/service"
 )
 
 // https://platform.minimaxi.com/docs/api-reference/video-generation-intro

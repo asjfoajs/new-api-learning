@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/constant"
-	"github.com/QuantumNous/new-api-learning/dto"
-	relayconstant "github.com/QuantumNous/new-api-learning/relay/constant"
-	"github.com/QuantumNous/new-api-learning/types"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/dto"
+	relayconstant "github.com/asjfoajs/new-api-learning/relay/constant"
+	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"

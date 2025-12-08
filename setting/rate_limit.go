@@ -6,7 +6,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/QuantumNous/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/common"
 )
 
 var ModelRequestRateLimitEnabled = false

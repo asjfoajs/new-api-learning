@@ -1,6 +1,6 @@
 package dto
 
-import "github.com/QuantumNous/new-api-learning/types"
+import "github.com/asjfoajs/new-api-learning/types"
 
 const (
 	RealtimeEventTypeError              = "error"

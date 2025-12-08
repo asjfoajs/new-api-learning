@@ -10,8 +10,8 @@ import (
 	"net/url"
 	"strings"
 
-	relaycommon "github.com/QuantumNous/new-api-learning/relay/common"
-	"github.com/QuantumNous/new-api-learning/service"
+	relaycommon "github.com/asjfoajs/new-api-learning/relay/common"
+	"github.com/asjfoajs/new-api-learning/service"
 
 	"github.com/bytedance/gopkg/cache/asynccache"
 	"github.com/golang-jwt/jwt/v5"

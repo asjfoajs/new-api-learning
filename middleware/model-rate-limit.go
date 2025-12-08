@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning-learning/common"
-	"github.com/QuantumNous/new-api-learning-learning/common/limiter"
-	"github.com/QuantumNous/new-api-learning-learning/constant"
-	"github.com/QuantumNous/new-api-learning-learning/setting"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/common/limiter"
+	"github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/setting"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis/v8"

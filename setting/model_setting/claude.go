@@ -3,7 +3,7 @@ package model_setting
 import (
 	"net/http"
 
-	"github.com/QuantumNous/new-api-learning/setting/config"
+	"github.com/asjfoajs/new-api-learning/setting/config"
 )
 
 //var claudeHeadersSettings = map[string][]string{}

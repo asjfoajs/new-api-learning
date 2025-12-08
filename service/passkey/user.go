@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning/model"
+	"github.com/asjfoajs/new-api-learning/model"
 
 	webauthn "github.com/go-webauthn/webauthn/webauthn"
 )

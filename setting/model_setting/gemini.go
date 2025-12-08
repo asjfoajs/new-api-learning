@@ -1,7 +1,7 @@
 package model_setting
 
 import (
-	"github.com/QuantumNous/new-api-learning/setting/config"
+	"github.com/asjfoajs/new-api-learning/setting/config"
 )
 
 // GeminiSettings 定义Gemini模型的配置

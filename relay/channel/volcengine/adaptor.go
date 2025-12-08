@@ -10,14 +10,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	channelconstant "github.com/QuantumNous/new-api-learning/constant"
-	"github.com/QuantumNous/new-api-learning/dto"
-	"github.com/QuantumNous/new-api-learning/relay/channel"
-	"github.com/QuantumNous/new-api-learning/relay/channel/openai"
-	relaycommon "github.com/QuantumNous/new-api-learning/relay/common"
-	"github.com/QuantumNous/new-api-learning/relay/constant"
-	"github.com/QuantumNous/new-api-learning/setting/model_setting"
-	"github.com/QuantumNous/new-api-learning/types"
+	channelconstant "github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/dto"
+	"github.com/asjfoajs/new-api-learning/relay/channel"
+	"github.com/asjfoajs/new-api-learning/relay/channel/openai"
+	relaycommon "github.com/asjfoajs/new-api-learning/relay/common"
+	"github.com/asjfoajs/new-api-learning/relay/constant"
+	"github.com/asjfoajs/new-api-learning/setting/model_setting"
+	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/gin-gonic/gin"
 )

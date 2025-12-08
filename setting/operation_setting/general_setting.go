@@ -1,6 +1,6 @@
 package operation_setting
 
-import "github.com/QuantumNous/new-api-learning/setting/config"
+import "github.com/asjfoajs/new-api-learning/setting/config"
 
 // 额度展示类型
 const (

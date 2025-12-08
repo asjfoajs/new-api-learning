@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/setting"
-	"github.com/QuantumNous/new-api-learning/setting/config"
-	"github.com/QuantumNous/new-api-learning/setting/operation_setting"
-	"github.com/QuantumNous/new-api-learning/setting/ratio_setting"
-	"github.com/QuantumNous/new-api-learning/setting/system_setting"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/setting"
+	"github.com/asjfoajs/new-api-learning/setting/config"
+	"github.com/asjfoajs/new-api-learning/setting/operation_setting"
+	"github.com/asjfoajs/new-api-learning/setting/ratio_setting"
+	"github.com/asjfoajs/new-api-learning/setting/system_setting"
 )
 
 type Option struct {

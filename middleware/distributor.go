@@ -9,14 +9,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning-learning/common"
-	"github.com/QuantumNous/new-api-learning-learning/constant"
-	"github.com/QuantumNous/new-api-learning-learning/dto"
-	"github.com/QuantumNous/new-api-learning-learning/model"
-	relayconstant "github.com/QuantumNous/new-api-learning-learning/relay/constant"
-	"github.com/QuantumNous/new-api-learning-learning/service"
-	"github.com/QuantumNous/new-api-learning-learning/setting/ratio_setting"
-	"github.com/QuantumNous/new-api-learning-learning/types"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/dto"
+	"github.com/asjfoajs/new-api-learning/model"
+	relayconstant "github.com/asjfoajs/new-api-learning/relay/constant"
+	"github.com/asjfoajs/new-api-learning/service"
+	"github.com/asjfoajs/new-api-learning/setting/ratio_setting"
+	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/gin-gonic/gin"
 )

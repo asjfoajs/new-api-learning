@@ -3,11 +3,11 @@ package service
 import (
 	"errors"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/constant"
-	"github.com/QuantumNous/new-api-learning/logger"
-	"github.com/QuantumNous/new-api-learning/model"
-	"github.com/QuantumNous/new-api-learning/setting"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/logger"
+	"github.com/asjfoajs/new-api-learning/model"
+	"github.com/asjfoajs/new-api-learning/setting"
 	"github.com/gin-gonic/gin"
 )
 

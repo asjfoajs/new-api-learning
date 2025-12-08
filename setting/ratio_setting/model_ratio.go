@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/QuantumNous/new-api-learning/common"
-	"github.com/QuantumNous/new-api-learning/setting/operation_setting"
+	"github.com/asjfoajs/new-api-learning/common"
+	"github.com/asjfoajs/new-api-learning/setting/operation_setting"
 )
 
 // from songquanpeng/one-api

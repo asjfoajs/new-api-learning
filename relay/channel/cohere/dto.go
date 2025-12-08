@@ -1,6 +1,6 @@
 package cohere
 
-import "github.com/QuantumNous/new-api-learning/dto"
+import "github.com/asjfoajs/new-api-learning/dto"
 
 type CohereRequest struct {
 	Model       string        `json:"model"`

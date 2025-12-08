@@ -3,8 +3,8 @@ package service
 import (
 	"strings"
 
-	"github.com/QuantumNous/new-api-learning/setting"
-	"github.com/QuantumNous/new-api-learning/setting/ratio_setting"
+	"github.com/asjfoajs/new-api-learning/setting"
+	"github.com/asjfoajs/new-api-learning/setting/ratio_setting"
 )
 
 func GetUserUsableGroups(userGroup string) map[string]string {

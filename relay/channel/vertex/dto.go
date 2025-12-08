@@ -1,7 +1,7 @@
 package vertex
 
 import (
-	"github.com/QuantumNous/new-api-learning/dto"
+	"github.com/asjfoajs/new-api-learning/dto"
 )
 
 type VertexAIClaudeRequest struct {

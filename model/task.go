@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/QuantumNous/new-api-learning/constant"
-	"github.com/QuantumNous/new-api-learning/dto"
-	commonRelay "github.com/QuantumNous/new-api-learning/relay/common"
+	"github.com/asjfoajs/new-api-learning/constant"
+	"github.com/asjfoajs/new-api-learning/dto"
+	commonRelay "github.com/asjfoajs/new-api-learning/relay/common"
 )
 
 type TaskStatus string
