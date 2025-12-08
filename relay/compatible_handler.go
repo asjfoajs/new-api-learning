@@ -181,11 +181,12 @@ func TextHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *types
 		return newApiErr
 	}
 
-	if strings.HasPrefix(info.OriginModelName, "gpt-4o-audio") {
-		service.PostAudioConsumeQuota(c, info, usage.(*dto.Usage), "")
-	} else {
-		postConsumeQuota(c, info, usage.(*dto.Usage), "") //计费
-	}
+	_ = usage
+	// if strings.HasPrefix(info.OriginModelName, "gpt-4o-audio") {
+	// 	service.PostAudioConsumeQuota(c, info, usage.(*dto.Usage), "")
+	// } else {
+	// 	postConsumeQuota(c, info, usage.(*dto.Usage), "") //计费
+	// }
 	return nil
 }
 

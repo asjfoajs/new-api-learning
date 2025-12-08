@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"log"
+
 	"net/http"
 	"strings"
 
@@ -63,8 +63,8 @@ func geminiRelayHandler(c *gin.Context, info *relaycommon.RelayInfo) *types.NewA
 
 func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 
-	requestId := c.GetString(common.RequestIdKey)                                    //获取请求的id X-Oneapi-Request-Id
-	group := common.GetContextKeyString(c, constant.ContextKeyUsingGroup)            //分组不要
+	requestId := c.GetString(common.RequestIdKey) //获取请求的id X-Oneapi-Request-Id
+	//group := common.GetContextKeyString(c, constant.ContextKeyUsingGroup)            //分组不要
 	originalModel := common.GetContextKeyString(c, constant.ContextKeyOriginalModel) //原始模型
 
 	var (
@@ -125,30 +125,30 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 		}
 	}
 
-	tokens, err := service.CountRequestToken(c, meta, relayInfo) //计算token数量
-	if err != nil {
-		newAPIError = types.NewError(err, types.ErrorCodeCountTokenFailed)
-		return
-	}
+	// tokens, err := service.CountRequestToken(c, meta, relayInfo) //计算token数量
+	// if err != nil {
+	// 	newAPIError = types.NewError(err, types.ErrorCodeCountTokenFailed)
+	// 	return
+	// }
 
-	relayInfo.SetPromptTokens(tokens)
+	// relayInfo.SetPromptTokens(tokens)
 
-	priceData, err := helper.ModelPriceHelper(c, relayInfo, tokens, meta) // =>计算预消耗的配额
-	if err != nil {
-		newAPIError = types.NewError(err, types.ErrorCodeModelPriceError)
-		return
-	}
+	// priceData, err := helper.ModelPriceHelper(c, relayInfo, tokens, meta) // =>计算预消耗的配额
+	// if err != nil {
+	// 	newAPIError = types.NewError(err, types.ErrorCodeModelPriceError)
+	// 	return
+	// }
 
-	// common.SetContextKey(c, constant.ContextKeyTokenCountMeta, meta)
+	// // common.SetContextKey(c, constant.ContextKeyTokenCountMeta, meta)
 
-	if priceData.FreeModel {
-		logger.LogInfo(c, fmt.Sprintf("模型 %s 免费，跳过预扣费", relayInfo.OriginModelName))
-	} else {
-		newAPIError = service.PreConsumeQuota(c, priceData.QuotaToPreConsume, relayInfo) //预扣费
-		if newAPIError != nil {
-			return
-		}
-	}
+	// if priceData.FreeModel {
+	// 	logger.LogInfo(c, fmt.Sprintf("模型 %s 免费，跳过预扣费", relayInfo.OriginModelName))
+	// } else {
+	// 	newAPIError = service.PreConsumeQuota(c, priceData.QuotaToPreConsume, relayInfo) //预扣费
+	// 	if newAPIError != nil {
+	// 		return
+	// 	}
+	// }
 
 	defer func() {
 		// Only return quota if downstream failed and quota was actually pre-consumed
@@ -158,7 +158,7 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 	}()
 
 	for i := 0; i <= common.RetryTimes; i++ {
-		channel, err := getChannel(c, group, originalModel, i)
+		channel, err := getChannel(c, originalModel, i)
 		if err != nil {
 			logger.LogError(c, err.Error())
 			newAPIError = err
@@ -211,26 +211,31 @@ func addUsedChannel(c *gin.Context, channelId int) {
 	c.Set("use_channel", useChannel)
 }
 
-func getChannel(c *gin.Context, group, originalModel string, retryCount int) (*model.Channel, *types.NewAPIError) {
+// func getChannel(c *gin.Context, group, originalModel string, retryCount int) (*model.Channel, *types.NewAPIError) {
+
+func getChannel(c *gin.Context, originalModel string, retryCount int) (*model.Channel, *types.NewAPIError) {
 	if retryCount == 0 {
-		autoBan := c.GetBool("auto_ban")
-		autoBanInt := 1
-		if !autoBan {
-			autoBanInt = 0
-		}
+		// autoBan := c.GetBool("auto_ban")
+		// autoBanInt := 1
+		// if !autoBan {
+		// 	autoBanInt = 0
+		// }
 		return &model.Channel{
-			Id:      c.GetInt("channel_id"),
-			Type:    c.GetInt("channel_type"),
-			Name:    c.GetString("channel_name"),
-			AutoBan: &autoBanInt,
+			Id:   c.GetInt("channel_id"),
+			Type: c.GetInt("channel_type"),
+			Name: c.GetString("channel_name"),
+			// AutoBan: &autoBanInt,
 		}, nil
 	}
-	channel, selectGroup, err := service.CacheGetRandomSatisfiedChannel(c, group, originalModel, retryCount) //加权随机选择
+	//channel, selectGroup, err := service.CacheGetRandomSatisfiedChannel(c, group, originalModel, retryCount) //加权随机选择
+	channel, err := service.CacheGetRandomSatisfiedChannel(c, originalModel, retryCount) //加权随机选择
 	if err != nil {
-		return nil, types.NewError(fmt.Errorf("获取分组 %s 下模型 %s 的可用渠道失败（retry）: %s", selectGroup, originalModel, err.Error()), types.ErrorCodeGetChannelFailed, types.ErrOptionWithSkipRetry())
+		//return nil, types.NewError(fmt.Errorf("获取分组 %s 下模型 %s 的可用渠道失败（retry）: %s", selectGroup, originalModel, err.Error()), types.ErrorCodeGetChannelFailed, types.ErrOptionWithSkipRetry())
+		return nil, types.NewError(fmt.Errorf("获取模型 %s 的可用渠道失败（retry）: %s", originalModel, err.Error()), types.ErrorCodeGetChannelFailed, types.ErrOptionWithSkipRetry())
 	}
 	if channel == nil {
-		return nil, types.NewError(fmt.Errorf("分组 %s 下模型 %s 的可用渠道不存在（retry）", selectGroup, originalModel), types.ErrorCodeGetChannelFailed, types.ErrOptionWithSkipRetry())
+		//return nil, types.NewError(fmt.Errorf("分组 %s 下模型 %s 的可用渠道不存在（retry）", selectGroup, originalModel), types.ErrorCodeGetChannelFailed, types.ErrOptionWithSkipRetry())
+		return nil, types.NewError(fmt.Errorf("模型 %s 的可用渠道不存在（retry）", originalModel), types.ErrorCodeGetChannelFailed, types.ErrOptionWithSkipRetry())
 	}
 	newAPIError := middleware.SetupContextForSelectedChannel(c, channel, originalModel)
 	if newAPIError != nil {
@@ -287,7 +292,7 @@ func processChannelError(c *gin.Context, channelError types.ChannelError, err *t
 	// do not use context to get channel info, there may be inconsistent channel info when processing asynchronously
 	if service.ShouldDisableChannel(channelError.ChannelId, err) && channelError.AutoBan {
 		gopool.Go(func() {
-			service.DisableChannel(channelError, err.Error())
+			//service.DisableChannel(channelError, err.Error())
 		})
 	}
 
@@ -322,117 +327,117 @@ func processChannelError(c *gin.Context, channelError types.ChannelError, err *t
 
 }
 
-func RelayMidjourney(c *gin.Context) {
-	relayInfo, err := relaycommon.GenRelayInfo(c, types.RelayFormatMjProxy, nil, nil)
+//func RelayMidjourney(c *gin.Context) {
+//	relayInfo, err := relaycommon.GenRelayInfo(c, types.RelayFormatMjProxy, nil, nil)
+//
+//	if err != nil {
+//		c.JSON(http.StatusInternalServerError, gin.H{
+//			"description": fmt.Sprintf("failed to generate relay info: %s", err.Error()),
+//			"type":        "upstream_error",
+//			"code":        4,
+//		})
+//		return
+//	}
+//
+//	var mjErr *dto.MidjourneyResponse
+//	switch relayInfo.RelayMode {
+//	case relayconstant.RelayModeMidjourneyNotify:
+//		mjErr = relay.RelayMidjourneyNotify(c)
+//	case relayconstant.RelayModeMidjourneyTaskFetch, relayconstant.RelayModeMidjourneyTaskFetchByCondition:
+//		mjErr = relay.RelayMidjourneyTask(c, relayInfo.RelayMode)
+//	case relayconstant.RelayModeMidjourneyTaskImageSeed:
+//		mjErr = relay.RelayMidjourneyTaskImageSeed(c)
+//	case relayconstant.RelayModeSwapFace:
+//		mjErr = relay.RelaySwapFace(c, relayInfo)
+//	default:
+//		mjErr = relay.RelayMidjourneySubmit(c, relayInfo)
+//	}
+//	//err = relayMidjourneySubmit(c, relayMode)
+//	log.Println(mjErr)
+//	if mjErr != nil {
+//		statusCode := http.StatusBadRequest
+//		if mjErr.Code == 30 {
+//			mjErr.Result = "当前分组负载已饱和，请稍后再试，或升级账户以提升服务质量。"
+//			statusCode = http.StatusTooManyRequests
+//		}
+//		c.JSON(statusCode, gin.H{
+//			"description": fmt.Sprintf("%s %s", mjErr.Description, mjErr.Result),
+//			"type":        "upstream_error",
+//			"code":        mjErr.Code,
+//		})
+//		channelId := c.GetInt("channel_id")
+//		logger.LogError(c, fmt.Sprintf("relay error (channel #%d, status code %d): %s", channelId, statusCode, fmt.Sprintf("%s %s", mjErr.Description, mjErr.Result)))
+//	}
+//}
 
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"description": fmt.Sprintf("failed to generate relay info: %s", err.Error()),
-			"type":        "upstream_error",
-			"code":        4,
-		})
-		return
-	}
-
-	var mjErr *dto.MidjourneyResponse
-	switch relayInfo.RelayMode {
-	case relayconstant.RelayModeMidjourneyNotify:
-		mjErr = relay.RelayMidjourneyNotify(c)
-	case relayconstant.RelayModeMidjourneyTaskFetch, relayconstant.RelayModeMidjourneyTaskFetchByCondition:
-		mjErr = relay.RelayMidjourneyTask(c, relayInfo.RelayMode)
-	case relayconstant.RelayModeMidjourneyTaskImageSeed:
-		mjErr = relay.RelayMidjourneyTaskImageSeed(c)
-	case relayconstant.RelayModeSwapFace:
-		mjErr = relay.RelaySwapFace(c, relayInfo)
-	default:
-		mjErr = relay.RelayMidjourneySubmit(c, relayInfo)
-	}
-	//err = relayMidjourneySubmit(c, relayMode)
-	log.Println(mjErr)
-	if mjErr != nil {
-		statusCode := http.StatusBadRequest
-		if mjErr.Code == 30 {
-			mjErr.Result = "当前分组负载已饱和，请稍后再试，或升级账户以提升服务质量。"
-			statusCode = http.StatusTooManyRequests
-		}
-		c.JSON(statusCode, gin.H{
-			"description": fmt.Sprintf("%s %s", mjErr.Description, mjErr.Result),
-			"type":        "upstream_error",
-			"code":        mjErr.Code,
-		})
-		channelId := c.GetInt("channel_id")
-		logger.LogError(c, fmt.Sprintf("relay error (channel #%d, status code %d): %s", channelId, statusCode, fmt.Sprintf("%s %s", mjErr.Description, mjErr.Result)))
-	}
-}
-
-func RelayNotImplemented(c *gin.Context) {
-	err := dto.OpenAIError{
-		Message: "API not implemented",
-		Type:    "new_api_error",
-		Param:   "",
-		Code:    "api_not_implemented",
-	}
-	c.JSON(http.StatusNotImplemented, gin.H{
-		"error": err,
-	})
-}
-
-func RelayNotFound(c *gin.Context) {
-	err := dto.OpenAIError{
-		Message: fmt.Sprintf("Invalid URL (%s %s)", c.Request.Method, c.Request.URL.Path),
-		Type:    "invalid_request_error",
-		Param:   "",
-		Code:    "",
-	}
-	c.JSON(http.StatusNotFound, gin.H{
-		"error": err,
-	})
-}
-
-func RelayTask(c *gin.Context) {
-	retryTimes := common.RetryTimes
-	channelId := c.GetInt("channel_id")
-	group := c.GetString("group")
-	originalModel := c.GetString("original_model")
-	c.Set("use_channel", []string{fmt.Sprintf("%d", channelId)})
-	relayInfo, err := relaycommon.GenRelayInfo(c, types.RelayFormatTask, nil, nil)
-	if err != nil {
-		return
-	}
-	taskErr := taskRelayHandler(c, relayInfo)
-	if taskErr == nil {
-		retryTimes = 0
-	}
-	for i := 0; shouldRetryTaskRelay(c, channelId, taskErr, retryTimes) && i < retryTimes; i++ {
-		channel, newAPIError := getChannel(c, group, originalModel, i)
-		if newAPIError != nil {
-			logger.LogError(c, fmt.Sprintf("CacheGetRandomSatisfiedChannel failed: %s", newAPIError.Error()))
-			taskErr = service.TaskErrorWrapperLocal(newAPIError.Err, "get_channel_failed", http.StatusInternalServerError)
-			break
-		}
-		channelId = channel.Id
-		useChannel := c.GetStringSlice("use_channel")
-		useChannel = append(useChannel, fmt.Sprintf("%d", channelId))
-		c.Set("use_channel", useChannel)
-		logger.LogInfo(c, fmt.Sprintf("using channel #%d to retry (remain times %d)", channel.Id, i))
-		//middleware.SetupContextForSelectedChannel(c, channel, originalModel)
-
-		requestBody, _ := common.GetRequestBody(c)
-		c.Request.Body = io.NopCloser(bytes.NewBuffer(requestBody))
-		taskErr = taskRelayHandler(c, relayInfo)
-	}
-	useChannel := c.GetStringSlice("use_channel")
-	if len(useChannel) > 1 {
-		retryLogStr := fmt.Sprintf("重试：%s", strings.Trim(strings.Join(strings.Fields(fmt.Sprint(useChannel)), "->"), "[]"))
-		logger.LogInfo(c, retryLogStr)
-	}
-	if taskErr != nil {
-		if taskErr.StatusCode == http.StatusTooManyRequests {
-			taskErr.Message = "当前分组上游负载已饱和，请稍后再试"
-		}
-		c.JSON(taskErr.StatusCode, taskErr)
-	}
-}
+//func RelayNotImplemented(c *gin.Context) {
+//	err := dto.OpenAIError{
+//		Message: "API not implemented",
+//		Type:    "new_api_error",
+//		Param:   "",
+//		Code:    "api_not_implemented",
+//	}
+//	c.JSON(http.StatusNotImplemented, gin.H{
+//		"error": err,
+//	})
+//}
+//
+//func RelayNotFound(c *gin.Context) {
+//	err := dto.OpenAIError{
+//		Message: fmt.Sprintf("Invalid URL (%s %s)", c.Request.Method, c.Request.URL.Path),
+//		Type:    "invalid_request_error",
+//		Param:   "",
+//		Code:    "",
+//	}
+//	c.JSON(http.StatusNotFound, gin.H{
+//		"error": err,
+//	})
+//}
+//
+//func RelayTask(c *gin.Context) {
+//	retryTimes := common.RetryTimes
+//	channelId := c.GetInt("channel_id")
+//	group := c.GetString("group")
+//	originalModel := c.GetString("original_model")
+//	c.Set("use_channel", []string{fmt.Sprintf("%d", channelId)})
+//	relayInfo, err := relaycommon.GenRelayInfo(c, types.RelayFormatTask, nil, nil)
+//	if err != nil {
+//		return
+//	}
+//	taskErr := taskRelayHandler(c, relayInfo)
+//	if taskErr == nil {
+//		retryTimes = 0
+//	}
+//	for i := 0; shouldRetryTaskRelay(c, channelId, taskErr, retryTimes) && i < retryTimes; i++ {
+//		channel, newAPIError := getChannel(c, group, originalModel, i)
+//		if newAPIError != nil {
+//			logger.LogError(c, fmt.Sprintf("CacheGetRandomSatisfiedChannel failed: %s", newAPIError.Error()))
+//			taskErr = service.TaskErrorWrapperLocal(newAPIError.Err, "get_channel_failed", http.StatusInternalServerError)
+//			break
+//		}
+//		channelId = channel.Id
+//		useChannel := c.GetStringSlice("use_channel")
+//		useChannel = append(useChannel, fmt.Sprintf("%d", channelId))
+//		c.Set("use_channel", useChannel)
+//		logger.LogInfo(c, fmt.Sprintf("using channel #%d to retry (remain times %d)", channel.Id, i))
+//		//middleware.SetupContextForSelectedChannel(c, channel, originalModel)
+//
+//		requestBody, _ := common.GetRequestBody(c)
+//		c.Request.Body = io.NopCloser(bytes.NewBuffer(requestBody))
+//		taskErr = taskRelayHandler(c, relayInfo)
+//	}
+//	useChannel := c.GetStringSlice("use_channel")
+//	if len(useChannel) > 1 {
+//		retryLogStr := fmt.Sprintf("重试：%s", strings.Trim(strings.Join(strings.Fields(fmt.Sprint(useChannel)), "->"), "[]"))
+//		logger.LogInfo(c, retryLogStr)
+//	}
+//	if taskErr != nil {
+//		if taskErr.StatusCode == http.StatusTooManyRequests {
+//			taskErr.Message = "当前分组上游负载已饱和，请稍后再试"
+//		}
+//		c.JSON(taskErr.StatusCode, taskErr)
+//	}
+//}
 
 func taskRelayHandler(c *gin.Context, relayInfo *relaycommon.RelayInfo) *dto.TaskError {
 	var err *dto.TaskError

@@ -89,6 +89,15 @@ func getPriority(group string, model string, retry int) (int, error) {
 }
 
 func getChannelQuery(group string, model string, retry int) (*gorm.DB, error) {
+	//这段代码简化的sql是，也就是找到最高优先级指定分组，指定模型的所有数据
+	//SELECT *
+	// FROM abilities
+	// WHERE group_col = 'group_value' AND model = 'model_value' AND enabled = TRUE
+	//   AND priority = (
+	//     SELECT MAX(priority)
+	//     FROM abilities
+	//     WHERE group_col = 'group_value' AND model = 'model_value' AND enabled = TRUE
+	//   )
 	maxPrioritySubQuery := DB.Model(&Ability{}).Select("MAX(priority)").Where(commonGroupCol+" = ? and model = ? and enabled = ?", group, model, true)
 	channelQuery := DB.Where(commonGroupCol+" = ? and model = ? and enabled = ? and priority = (?)", group, model, true, maxPrioritySubQuery)
 	if retry != 0 {
@@ -104,6 +113,7 @@ func getChannelQuery(group string, model string, retry int) (*gorm.DB, error) {
 }
 
 func GetChannel(group string, model string, retry int) (*Channel, error) {
+	//func GetChannel(model string, retry int) (*Channel, error) {
 	var abilities []Ability
 
 	var err error = nil
@@ -119,7 +129,9 @@ func GetChannel(group string, model string, retry int) (*Channel, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	channel := Channel{}
+	//一个加权随机算法，根据权重随机选择一个渠道
 	if len(abilities) > 0 {
 		// Randomly choose one
 		weightSum := uint(0)

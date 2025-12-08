@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -15,7 +14,6 @@ import (
 	"github.com/asjfoajs/new-api-learning/model"
 	relayconstant "github.com/asjfoajs/new-api-learning/relay/constant"
 	"github.com/asjfoajs/new-api-learning/service"
-	"github.com/asjfoajs/new-api-learning/setting/ratio_setting"
 	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/gin-gonic/gin"
@@ -29,95 +27,100 @@ type ModelRequest struct {
 func Distribute() func(c *gin.Context) {
 	return func(c *gin.Context) {
 		var channel *model.Channel
-		channelId, ok := common.GetContextKey(c, constant.ContextKeyTokenSpecificChannelId) //指定渠道
-		modelRequest, shouldSelectChannel, err := getModelRequest(c)                        //获取模型信息，重点看一下，chat shouldSelectChannel为true
+		//channelId, ok := common.GetContextKey(c, constant.ContextKeyTokenSpecificChannelId) //指定渠道
+		modelRequest, shouldSelectChannel, err := getModelRequest(c) //获取模型信息，重点看一下，chat shouldSelectChannel为true
 		if err != nil {
 			abortWithOpenAiMessage(c, http.StatusBadRequest, "Invalid request, "+err.Error())
 			return
 		}
-		if ok { //如果指定渠道，则使用指定的渠道
-			id, err := strconv.Atoi(channelId.(string))
-			if err != nil {
-				abortWithOpenAiMessage(c, http.StatusBadRequest, "无效的渠道 Id")
-				return
-			}
-			channel, err = model.GetChannelById(id, true)
-			if err != nil {
-				abortWithOpenAiMessage(c, http.StatusBadRequest, "无效的渠道 Id")
-				return
-			}
-			if channel.Status != common.ChannelStatusEnabled {
-				abortWithOpenAiMessage(c, http.StatusForbidden, "该渠道已被禁用")
-				return
-			}
-		} else { //如果没有指定渠道，则开始选择渠道
-			// Select a channel for the user 为用户选择渠道
-			// check token model mapping 检查模型映射token
-			modelLimitEnable := common.GetContextKeyBool(c, constant.ContextKeyTokenModelLimitEnabled)
-			if modelLimitEnable { //模型限流
-				s, ok := common.GetContextKey(c, constant.ContextKeyTokenModelLimit)
-				if !ok {
-					// token model limit is empty, all models are not allowed
-					abortWithOpenAiMessage(c, http.StatusForbidden, "该令牌无权访问任何模型")
-					return
-				}
-				var tokenModelLimit map[string]bool
-				tokenModelLimit, ok = s.(map[string]bool)
-				if !ok {
-					tokenModelLimit = map[string]bool{}
-				}
-				matchName := ratio_setting.FormatMatchingModelName(modelRequest.Model) // match gpts & thinking-*
-				if _, ok := tokenModelLimit[matchName]; !ok {
-					abortWithOpenAiMessage(c, http.StatusForbidden, "该令牌无权访问模型 "+modelRequest.Model)
-					return
-				}
-			}
+		// if ok { //如果指定渠道，则使用指定的渠道
+		// 	id, err := strconv.Atoi(channelId.(string))
+		// 	if err != nil {
+		// 		abortWithOpenAiMessage(c, http.StatusBadRequest, "无效的渠道 Id")
+		// 		return
+		// 	}
+		// 	channel, err = model.GetChannelById(id, true)
+		// 	if err != nil {
+		// 		abortWithOpenAiMessage(c, http.StatusBadRequest, "无效的渠道 Id")
+		// 		return
+		// 	}
+		// 	if channel.Status != common.ChannelStatusEnabled {
+		// 		abortWithOpenAiMessage(c, http.StatusForbidden, "该渠道已被禁用")
+		// 		return
+		// 	}
+		// } else {
 
-			if shouldSelectChannel { //选择channel
-				if modelRequest.Model == "" {
-					abortWithOpenAiMessage(c, http.StatusBadRequest, "未指定模型名称，模型名称不能为空")
-					return
-				}
-				var selectGroup string
-				usingGroup := common.GetContextKeyString(c, constant.ContextKeyUsingGroup)
-				// check path is /pg/chat/completions
-				if strings.HasPrefix(c.Request.URL.Path, "/pg/chat/completions") {
-					playgroundRequest := &dto.PlayGroundRequest{}
-					err = common.UnmarshalBodyReusable(c, playgroundRequest)
-					if err != nil {
-						abortWithOpenAiMessage(c, http.StatusBadRequest, "无效的playground请求, "+err.Error())
-						return
-					}
-					if playgroundRequest.Group != "" {
-						if !service.GroupInUserUsableGroups(usingGroup, playgroundRequest.Group) && playgroundRequest.Group != usingGroup {
-							abortWithOpenAiMessage(c, http.StatusForbidden, "无权访问该分组")
-							return
-						}
-						usingGroup = playgroundRequest.Group
-						common.SetContextKey(c, constant.ContextKeyUsingGroup, usingGroup)
-					}
-				}
-				channel, selectGroup, err = service.CacheGetRandomSatisfiedChannel(c, usingGroup, modelRequest.Model, 0) //加权随机选择
-				if err != nil {
-					showGroup := usingGroup
-					if usingGroup == "auto" {
-						showGroup = fmt.Sprintf("auto(%s)", selectGroup)
-					}
-					message := fmt.Sprintf("获取分组 %s 下模型 %s 的可用渠道失败（distributor）: %s", showGroup, modelRequest.Model, err.Error())
-					// 如果错误，但是渠道不为空，说明是数据库一致性问题
-					//if channel != nil {
-					//	common.SysError(fmt.Sprintf("渠道不存在：%d", channel.Id))
-					//	message = "数据库一致性已被破坏，请联系管理员"
-					//}
-					abortWithOpenAiMessage(c, http.StatusServiceUnavailable, message, string(types.ErrorCodeModelNotFound))
-					return
-				}
-				if channel == nil {
-					abortWithOpenAiMessage(c, http.StatusServiceUnavailable, fmt.Sprintf("分组 %s 下模型 %s 无可用渠道（distributor）", usingGroup, modelRequest.Model), string(types.ErrorCodeModelNotFound))
-					return
-				}
+		//如果没有指定渠道，则开始选择渠道
+		// Select a channel for the user 为用户选择渠道
+		// check token model mapping 检查模型映射token
+		// modelLimitEnable := common.GetContextKeyBool(c, constant.ContextKeyTokenModelLimitEnabled)
+		// if modelLimitEnable { //模型限流
+		// 	s, ok := common.GetContextKey(c, constant.ContextKeyTokenModelLimit)
+		// 	if !ok {
+		// 		// token model limit is empty, all models are not allowed
+		// 		abortWithOpenAiMessage(c, http.StatusForbidden, "该令牌无权访问任何模型")
+		// 		return
+		// 	}
+		// 	var tokenModelLimit map[string]bool
+		// 	tokenModelLimit, ok = s.(map[string]bool)
+		// 	if !ok {
+		// 		tokenModelLimit = map[string]bool{}
+		// 	}
+		// 	matchName := ratio_setting.FormatMatchingModelName(modelRequest.Model) // match gpts & thinking-*
+		// 	if _, ok := tokenModelLimit[matchName]; !ok {
+		// 		abortWithOpenAiMessage(c, http.StatusForbidden, "该令牌无权访问模型 "+modelRequest.Model)
+		// 		return
+		// 	}
+		// }
+
+		if shouldSelectChannel { //选择channel
+			if modelRequest.Model == "" {
+				abortWithOpenAiMessage(c, http.StatusBadRequest, "未指定模型名称，模型名称不能为空")
+				return
+			}
+			//	var selectGroup string
+			// usingGroup := common.GetContextKeyString(c, constant.ContextKeyUsingGroup)
+			// // check path is /pg/chat/completions
+			// if strings.HasPrefix(c.Request.URL.Path, "/pg/chat/completions") {
+			// 	playgroundRequest := &dto.PlayGroundRequest{}
+			// 	err = common.UnmarshalBodyReusable(c, playgroundRequest)
+			// 	if err != nil {
+			// 		abortWithOpenAiMessage(c, http.StatusBadRequest, "无效的playground请求, "+err.Error())
+			// 		return
+			// 	}
+			// 	if playgroundRequest.Group != "" {
+			// 		if !service.GroupInUserUsableGroups(usingGroup, playgroundRequest.Group) && playgroundRequest.Group != usingGroup {
+			// 			abortWithOpenAiMessage(c, http.StatusForbidden, "无权访问该分组")
+			// 			return
+			// 		}
+			// 		usingGroup = playgroundRequest.Group
+			// 		common.SetContextKey(c, constant.ContextKeyUsingGroup, usingGroup)
+			// 	}
+			// }
+			//channel, selectGroup, err = service.CacheGetRandomSatisfiedChannel(c, usingGroup, modelRequest.Model, 0) //加权随机选择
+			channel, err = service.CacheGetRandomSatisfiedChannel(c, modelRequest.Model, 0) //加权随机选择
+			if err != nil {
+				// showGroup := usingGroup
+				// if usingGroup == "auto" {
+				// 	showGroup = fmt.Sprintf("auto(%s)", selectGroup)
+				// }
+				//message := fmt.Sprintf("获取分组 %s 下模型 %s 的可用渠道失败（distributor）: %s", showGroup, modelRequest.Model, err.Error())
+				message := fmt.Sprintf("获取模型 %s 的可用渠道失败（distributor）: %s", modelRequest.Model, err.Error())
+				// // 如果错误，但是渠道不为空，说明是数据库一致性问题
+				// //if channel != nil {
+				// //	common.SysError(fmt.Sprintf("渠道不存在：%d", channel.Id))
+				// //	message = "数据库一致性已被破坏，请联系管理员"
+				// //}
+				abortWithOpenAiMessage(c, http.StatusServiceUnavailable, message, string(types.ErrorCodeModelNotFound))
+				return
+			}
+			if channel == nil {
+				//abortWithOpenAiMessage(c, http.StatusServiceUnavailable, fmt.Sprintf("分组 %s 下模型 %s 无可用渠道（distributor）", usingGroup, modelRequest.Model), string(types.ErrorCodeModelNotFound))
+				abortWithOpenAiMessage(c, http.StatusServiceUnavailable, fmt.Sprintf("模型 %s 无可用渠道（distributor）", modelRequest.Model), string(types.ErrorCodeModelNotFound))
+				return
 			}
 		}
+		// }
 		common.SetContextKey(c, constant.ContextKeyRequestStartTime, time.Now())
 		SetupContextForSelectedChannel(c, channel, modelRequest.Model)
 		c.Next()

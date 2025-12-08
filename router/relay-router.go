@@ -13,8 +13,8 @@ func SetRelayRouter(router *gin.Engine) {
 	router.Use(middleware.StatsMiddleware())
 
 	relayV1Router := router.Group("/v1")
-	relayV1Router.Use(middleware.TokenAuth())
-	relayV1Router.Use(middleware.ModelRequestRateLimit())
+	// relayV1Router.Use(middleware.TokenAuth()) // Token 认证
+	// relayV1Router.Use(middleware.ModelRequestRateLimit()) // 模型请求限流
 	{
 		//http router
 		httpRouter := relayV1Router.Group("")

@@ -12,15 +12,14 @@ import (
 	"github.com/asjfoajs/new-api-learning/router"
 
 	"github.com/gin-gonic/gin"
-	"github.com/joho/godotenv"
 )
 
 func main() {
 	// 加载环境变量（可选）
-	_ = godotenv.Load(".env")
+	//_ = godotenv.Load(".env")
 
 	// 初始化环境变量
-	common.InitEnv()
+	//common.InitEnv()
 
 	// 初始化日志
 	logger.SetupLogger()
@@ -44,7 +43,7 @@ func main() {
 		})
 	}))
 
-	// 添加请求 ID 中间件
+	// 添加请求 ID 中间件，记得替换成自己请求的request-id
 	server.Use(middleware.RequestId())
 
 	// 设置日志中间件
@@ -54,10 +53,11 @@ func main() {
 	router.SetRelayRouter(server)
 
 	// 获取端口号
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = strconv.Itoa(*common.Port)
-	}
+	//port := os.Getenv("PORT")
+	//if port == "" {
+	//	port = strconv.Itoa(*common.Port)
+	//}
+	port := strconv.Itoa(*common.Port)
 
 	// 启动信息
 	common.SysLog(fmt.Sprintf("New API Learning started on port %s", port))

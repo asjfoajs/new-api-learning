@@ -605,150 +605,150 @@ func handlerMultiKeyUpdate(channel *Channel, usingKey string, status int, reason
 	}
 }
 
-func UpdateChannelStatus(channelId int, usingKey string, status int, reason string) bool {
-	if common.MemoryCacheEnabled {
-		channelStatusLock.Lock()
-		defer channelStatusLock.Unlock()
-
-		channelCache, _ := CacheGetChannel(channelId)
-		if channelCache == nil {
-			return false
-		}
-		if channelCache.ChannelInfo.IsMultiKey {
-			// Use per-channel lock to prevent concurrent map read/write with GetNextEnabledKey
-			pollingLock := GetChannelPollingLock(channelId)
-			pollingLock.Lock()
-			// 如果是多Key模式，更新缓存中的状态
-			handlerMultiKeyUpdate(channelCache, usingKey, status, reason)
-			pollingLock.Unlock()
-			//CacheUpdateChannel(channelCache)
-			//return true
-		} else {
-			// 如果缓存渠道存在，且状态已是目标状态，直接返回
-			if channelCache.Status == status {
-				return false
-			}
-			CacheUpdateChannelStatus(channelId, status)
-		}
-	}
-
-	shouldUpdateAbilities := false
-	defer func() {
-		if shouldUpdateAbilities {
-			err := UpdateAbilityStatus(channelId, status == common.ChannelStatusEnabled)
-			if err != nil {
-				common.SysLog(fmt.Sprintf("failed to update ability status: channel_id=%d, error=%v", channelId, err))
-			}
-		}
-	}()
-	channel, err := GetChannelById(channelId, true)
-	if err != nil {
-		return false
-	} else {
-		if channel.Status == status {
-			return false
-		}
-
-		if channel.ChannelInfo.IsMultiKey {
-			beforeStatus := channel.Status
-			// Protect map writes with the same per-channel lock used by readers
-			pollingLock := GetChannelPollingLock(channelId)
-			pollingLock.Lock()
-			handlerMultiKeyUpdate(channel, usingKey, status, reason)
-			pollingLock.Unlock()
-			if beforeStatus != channel.Status {
-				shouldUpdateAbilities = true
-			}
-		} else {
-			info := channel.GetOtherInfo()
-			info["status_reason"] = reason
-			info["status_time"] = common.GetTimestamp()
-			channel.SetOtherInfo(info)
-			channel.Status = status
-			shouldUpdateAbilities = true
-		}
-		err = channel.SaveWithoutKey()
-		if err != nil {
-			common.SysLog(fmt.Sprintf("failed to update channel status: channel_id=%d, status=%d, error=%v", channel.Id, status, err))
-			return false
-		}
-	}
-	return true
-}
-
-func EnableChannelByTag(tag string) error {
-	err := DB.Model(&Channel{}).Where("tag = ?", tag).Update("status", common.ChannelStatusEnabled).Error
-	if err != nil {
-		return err
-	}
-	err = UpdateAbilityStatusByTag(tag, true)
-	return err
-}
-
-func DisableChannelByTag(tag string) error {
-	err := DB.Model(&Channel{}).Where("tag = ?", tag).Update("status", common.ChannelStatusManuallyDisabled).Error
-	if err != nil {
-		return err
-	}
-	err = UpdateAbilityStatusByTag(tag, false)
-	return err
-}
-
-func EditChannelByTag(tag string, newTag *string, modelMapping *string, models *string, group *string, priority *int64, weight *uint, paramOverride *string, headerOverride *string) error {
-	updateData := Channel{}
-	shouldReCreateAbilities := false
-	updatedTag := tag
-	// 如果 newTag 不为空且不等于 tag，则更新 tag
-	if newTag != nil && *newTag != tag {
-		updateData.Tag = newTag
-		updatedTag = *newTag
-	}
-	if modelMapping != nil && *modelMapping != "" {
-		updateData.ModelMapping = modelMapping
-	}
-	if models != nil && *models != "" {
-		shouldReCreateAbilities = true
-		updateData.Models = *models
-	}
-	if group != nil && *group != "" {
-		shouldReCreateAbilities = true
-		updateData.Group = *group
-	}
-	if priority != nil {
-		updateData.Priority = priority
-	}
-	if weight != nil {
-		updateData.Weight = weight
-	}
-	if paramOverride != nil {
-		updateData.ParamOverride = paramOverride
-	}
-	if headerOverride != nil {
-		updateData.HeaderOverride = headerOverride
-	}
-
-	err := DB.Model(&Channel{}).Where("tag = ?", tag).Updates(updateData).Error
-	if err != nil {
-		return err
-	}
-	if shouldReCreateAbilities {
-		channels, err := GetChannelsByTag(updatedTag, false, false)
-		if err == nil {
-			for _, channel := range channels {
-				err = channel.UpdateAbilities(nil)
-				if err != nil {
-					common.SysLog(fmt.Sprintf("failed to update abilities: channel_id=%d, tag=%s, error=%v", channel.Id, channel.GetTag(), err))
-				}
-			}
-		}
-	} else {
-		err := UpdateAbilityByTag(tag, newTag, priority, weight)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
+//func UpdateChannelStatus(channelId int, usingKey string, status int, reason string) bool {
+//	if common.MemoryCacheEnabled {
+//		channelStatusLock.Lock()
+//		defer channelStatusLock.Unlock()
+//
+//		channelCache, _ := CacheGetChannel(channelId)
+//		if channelCache == nil {
+//			return false
+//		}
+//		if channelCache.ChannelInfo.IsMultiKey {
+//			// Use per-channel lock to prevent concurrent map read/write with GetNextEnabledKey
+//			pollingLock := GetChannelPollingLock(channelId)
+//			pollingLock.Lock()
+//			// 如果是多Key模式，更新缓存中的状态
+//			handlerMultiKeyUpdate(channelCache, usingKey, status, reason)
+//			pollingLock.Unlock()
+//			//CacheUpdateChannel(channelCache)
+//			//return true
+//		} else {
+//			// 如果缓存渠道存在，且状态已是目标状态，直接返回
+//			if channelCache.Status == status {
+//				return false
+//			}
+//			CacheUpdateChannelStatus(channelId, status)
+//		}
+//	}
+//
+//	shouldUpdateAbilities := false
+//	defer func() {
+//		if shouldUpdateAbilities {
+//			err := UpdateAbilityStatus(channelId, status == common.ChannelStatusEnabled)
+//			if err != nil {
+//				common.SysLog(fmt.Sprintf("failed to update ability status: channel_id=%d, error=%v", channelId, err))
+//			}
+//		}
+//	}()
+//	channel, err := GetChannelById(channelId, true)
+//	if err != nil {
+//		return false
+//	} else {
+//		if channel.Status == status {
+//			return false
+//		}
+//
+//		if channel.ChannelInfo.IsMultiKey {
+//			beforeStatus := channel.Status
+//			// Protect map writes with the same per-channel lock used by readers
+//			pollingLock := GetChannelPollingLock(channelId)
+//			pollingLock.Lock()
+//			handlerMultiKeyUpdate(channel, usingKey, status, reason)
+//			pollingLock.Unlock()
+//			if beforeStatus != channel.Status {
+//				shouldUpdateAbilities = true
+//			}
+//		} else {
+//			info := channel.GetOtherInfo()
+//			info["status_reason"] = reason
+//			info["status_time"] = common.GetTimestamp()
+//			channel.SetOtherInfo(info)
+//			channel.Status = status
+//			shouldUpdateAbilities = true
+//		}
+//		err = channel.SaveWithoutKey()
+//		if err != nil {
+//			common.SysLog(fmt.Sprintf("failed to update channel status: channel_id=%d, status=%d, error=%v", channel.Id, status, err))
+//			return false
+//		}
+//	}
+//	return true
+//}
+//
+//func EnableChannelByTag(tag string) error {
+//	err := DB.Model(&Channel{}).Where("tag = ?", tag).Update("status", common.ChannelStatusEnabled).Error
+//	if err != nil {
+//		return err
+//	}
+//	err = UpdateAbilityStatusByTag(tag, true)
+//	return err
+//}
+//
+//func DisableChannelByTag(tag string) error {
+//	err := DB.Model(&Channel{}).Where("tag = ?", tag).Update("status", common.ChannelStatusManuallyDisabled).Error
+//	if err != nil {
+//		return err
+//	}
+//	err = UpdateAbilityStatusByTag(tag, false)
+//	return err
+//}
+//
+//func EditChannelByTag(tag string, newTag *string, modelMapping *string, models *string, group *string, priority *int64, weight *uint, paramOverride *string, headerOverride *string) error {
+//	updateData := Channel{}
+//	shouldReCreateAbilities := false
+//	updatedTag := tag
+//	// 如果 newTag 不为空且不等于 tag，则更新 tag
+//	if newTag != nil && *newTag != tag {
+//		updateData.Tag = newTag
+//		updatedTag = *newTag
+//	}
+//	if modelMapping != nil && *modelMapping != "" {
+//		updateData.ModelMapping = modelMapping
+//	}
+//	if models != nil && *models != "" {
+//		shouldReCreateAbilities = true
+//		updateData.Models = *models
+//	}
+//	if group != nil && *group != "" {
+//		shouldReCreateAbilities = true
+//		updateData.Group = *group
+//	}
+//	if priority != nil {
+//		updateData.Priority = priority
+//	}
+//	if weight != nil {
+//		updateData.Weight = weight
+//	}
+//	if paramOverride != nil {
+//		updateData.ParamOverride = paramOverride
+//	}
+//	if headerOverride != nil {
+//		updateData.HeaderOverride = headerOverride
+//	}
+//
+//	err := DB.Model(&Channel{}).Where("tag = ?", tag).Updates(updateData).Error
+//	if err != nil {
+//		return err
+//	}
+//	if shouldReCreateAbilities {
+//		channels, err := GetChannelsByTag(updatedTag, false, false)
+//		if err == nil {
+//			for _, channel := range channels {
+//				err = channel.UpdateAbilities(nil)
+//				if err != nil {
+//					common.SysLog(fmt.Sprintf("failed to update abilities: channel_id=%d, tag=%s, error=%v", channel.Id, channel.GetTag(), err))
+//				}
+//			}
+//		}
+//	} else {
+//		err := UpdateAbilityByTag(tag, newTag, priority, weight)
+//		if err != nil {
+//			return err
+//		}
+//	}
+//	return nil
+//}
 
 func UpdateChannelUsedQuota(id int, quota int) {
 	if common.BatchUpdateEnabled {
