@@ -2,16 +2,12 @@ package common
 
 import (
 	"fmt"
-	"net/http"
 	"strconv"
 	"strings"
 
-	"github.com/asjfoajs/new-api-learning/common"
 	"github.com/asjfoajs/new-api-learning/constant"
-	"github.com/asjfoajs/new-api-learning/dto"
-
 	"github.com/gin-gonic/gin"
-	"github.com/samber/lo"
+	//"github.com/samber/lo"
 )
 
 type HasPrompt interface {
@@ -45,15 +41,15 @@ func GetAPIVersion(c *gin.Context) string {
 	return apiVersion
 }
 
-func createTaskError(err error, code string, statusCode int, localError bool) *dto.TaskError {
-	return &dto.TaskError{
-		Code:       code,
-		Message:    err.Error(),
-		StatusCode: statusCode,
-		LocalError: localError,
-		Error:      err,
-	}
-}
+//func createTaskError(err error, code string, statusCode int, localError bool) *dto.TaskError {
+//	return &dto.TaskError{
+//		Code:       code,
+//		Message:    err.Error(),
+//		StatusCode: statusCode,
+//		LocalError: localError,
+//		Error:      err,
+//	}
+//}
 
 func storeTaskRequest(c *gin.Context, info *RelayInfo, action string, requestObj TaskSubmitReq) {
 	info.Action = action
@@ -71,12 +67,12 @@ func GetTaskRequest(c *gin.Context) (TaskSubmitReq, error) {
 	return req, nil
 }
 
-func validatePrompt(prompt string) *dto.TaskError {
-	if strings.TrimSpace(prompt) == "" {
-		return createTaskError(fmt.Errorf("prompt is required"), "invalid_request", http.StatusBadRequest, true)
-	}
-	return nil
-}
+//func validatePrompt(prompt string) *dto.TaskError {
+//	if strings.TrimSpace(prompt) == "" {
+//		return createTaskError(fmt.Errorf("prompt is required"), "invalid_request", http.StatusBadRequest, true)
+//	}
+//	return nil
+//}
 
 func validateMultipartTaskRequest(c *gin.Context, info *RelayInfo, action string) (TaskSubmitReq, error) {
 	var req TaskSubmitReq
@@ -118,74 +114,74 @@ func validateMultipartTaskRequest(c *gin.Context, info *RelayInfo, action string
 	return req, nil
 }
 
-func ValidateMultipartDirect(c *gin.Context, info *RelayInfo) *dto.TaskError {
-	var prompt string
-	var model string
-	var seconds int
-	var size string
-	var hasInputReference bool
-
-	var req TaskSubmitReq
-	if err := common.UnmarshalBodyReusable(c, &req); err != nil {
-		return createTaskError(err, "invalid_json", http.StatusBadRequest, true)
-	}
-
-	prompt = req.Prompt
-	model = req.Model
-	size = req.Size
-	seconds, _ = strconv.Atoi(req.Seconds)
-	if seconds == 0 {
-		seconds = req.Duration
-	}
-	if req.InputReference != "" {
-		req.Images = []string{req.InputReference}
-	}
-
-	if strings.TrimSpace(req.Model) == "" {
-		return createTaskError(fmt.Errorf("model field is required"), "missing_model", http.StatusBadRequest, true)
-	}
-
-	if req.HasImage() {
-		hasInputReference = true
-	}
-
-	if taskErr := validatePrompt(prompt); taskErr != nil {
-		return taskErr
-	}
-
-	action := constant.TaskActionTextGenerate
-	if hasInputReference {
-		action = constant.TaskActionGenerate
-	}
-	if strings.HasPrefix(model, "sora-2") {
-
-		if size == "" {
-			size = "720x1280"
-		}
-
-		if seconds <= 0 {
-			seconds = 4
-		}
-
-		if model == "sora-2" && !lo.Contains([]string{"720x1280", "1280x720"}, size) {
-			return createTaskError(fmt.Errorf("sora-2 size is invalid"), "invalid_size", http.StatusBadRequest, true)
-		}
-		if model == "sora-2-pro" && !lo.Contains([]string{"720x1280", "1280x720", "1792x1024", "1024x1792"}, size) {
-			return createTaskError(fmt.Errorf("sora-2 size is invalid"), "invalid_size", http.StatusBadRequest, true)
-		}
-		info.PriceData.OtherRatios = map[string]float64{
-			"seconds": float64(seconds),
-			"size":    1,
-		}
-		if lo.Contains([]string{"1792x1024", "1024x1792"}, size) {
-			info.PriceData.OtherRatios["size"] = 1.666667
-		}
-	}
-
-	info.Action = action
-
-	return nil
-}
+//func ValidateMultipartDirect(c *gin.Context, info *RelayInfo) *dto.TaskError {
+//	var prompt string
+//	var model string
+//	var seconds int
+//	var size string
+//	var hasInputReference bool
+//
+//	var req TaskSubmitReq
+//	if err := common.UnmarshalBodyReusable(c, &req); err != nil {
+//		return createTaskError(err, "invalid_json", http.StatusBadRequest, true)
+//	}
+//
+//	prompt = req.Prompt
+//	model = req.Model
+//	size = req.Size
+//	seconds, _ = strconv.Atoi(req.Seconds)
+//	if seconds == 0 {
+//		seconds = req.Duration
+//	}
+//	if req.InputReference != "" {
+//		req.Images = []string{req.InputReference}
+//	}
+//
+//	if strings.TrimSpace(req.Model) == "" {
+//		return createTaskError(fmt.Errorf("model field is required"), "missing_model", http.StatusBadRequest, true)
+//	}
+//
+//	if req.HasImage() {
+//		hasInputReference = true
+//	}
+//
+//	if taskErr := validatePrompt(prompt); taskErr != nil {
+//		return taskErr
+//	}
+//
+//	action := constant.TaskActionTextGenerate
+//	if hasInputReference {
+//		action = constant.TaskActionGenerate
+//	}
+//	if strings.HasPrefix(model, "sora-2") {
+//
+//		if size == "" {
+//			size = "720x1280"
+//		}
+//
+//		if seconds <= 0 {
+//			seconds = 4
+//		}
+//
+//		if model == "sora-2" && !lo.Contains([]string{"720x1280", "1280x720"}, size) {
+//			return createTaskError(fmt.Errorf("sora-2 size is invalid"), "invalid_size", http.StatusBadRequest, true)
+//		}
+//		if model == "sora-2-pro" && !lo.Contains([]string{"720x1280", "1280x720", "1792x1024", "1024x1792"}, size) {
+//			return createTaskError(fmt.Errorf("sora-2 size is invalid"), "invalid_size", http.StatusBadRequest, true)
+//		}
+//		info.PriceData.OtherRatios = map[string]float64{
+//			"seconds": float64(seconds),
+//			"size":    1,
+//		}
+//		if lo.Contains([]string{"1792x1024", "1024x1792"}, size) {
+//			info.PriceData.OtherRatios["size"] = 1.666667
+//		}
+//	}
+//
+//	info.Action = action
+//
+//	return nil
+//}
 
 func isKnownTaskField(field string) bool {
 	knownFields := map[string]bool{
@@ -201,28 +197,28 @@ func isKnownTaskField(field string) bool {
 	return knownFields[field]
 }
 
-func ValidateBasicTaskRequest(c *gin.Context, info *RelayInfo, action string) *dto.TaskError {
-	var err error
-	contentType := c.GetHeader("Content-Type")
-	var req TaskSubmitReq
-	if strings.HasPrefix(contentType, "multipart/form-data") {
-		req, err = validateMultipartTaskRequest(c, info, action)
-		if err != nil {
-			return createTaskError(err, "invalid_multipart_form", http.StatusBadRequest, true)
-		}
-	} else if err := common.UnmarshalBodyReusable(c, &req); err != nil {
-		return createTaskError(err, "invalid_request", http.StatusBadRequest, true)
-	}
-
-	if taskErr := validatePrompt(req.Prompt); taskErr != nil {
-		return taskErr
-	}
-
-	if len(req.Images) == 0 && strings.TrimSpace(req.Image) != "" {
-		// 兼容单图上传
-		req.Images = []string{req.Image}
-	}
-
-	storeTaskRequest(c, info, action, req)
-	return nil
-}
+//func ValidateBasicTaskRequest(c *gin.Context, info *RelayInfo, action string) *dto.TaskError {
+//	var err error
+//	contentType := c.GetHeader("Content-Type")
+//	var req TaskSubmitReq
+//	if strings.HasPrefix(contentType, "multipart/form-data") {
+//		req, err = validateMultipartTaskRequest(c, info, action)
+//		if err != nil {
+//			return createTaskError(err, "invalid_multipart_form", http.StatusBadRequest, true)
+//		}
+//	} else if err := common.UnmarshalBodyReusable(c, &req); err != nil {
+//		return createTaskError(err, "invalid_request", http.StatusBadRequest, true)
+//	}
+//
+//	if taskErr := validatePrompt(req.Prompt); taskErr != nil {
+//		return taskErr
+//	}
+//
+//	if len(req.Images) == 0 && strings.TrimSpace(req.Image) != "" {
+//		// 兼容单图上传
+//		req.Images = []string{req.Image}
+//	}
+//
+//	storeTaskRequest(c, info, action, req)
+//	return nil
+//}

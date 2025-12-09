@@ -15,7 +15,6 @@ import (
 	"github.com/asjfoajs/new-api-learning/common"
 	"github.com/asjfoajs/new-api-learning/constant"
 	"github.com/asjfoajs/new-api-learning/dto"
-	"github.com/asjfoajs/new-api-learning/logger"
 	"github.com/asjfoajs/new-api-learning/relay/channel"
 	"github.com/asjfoajs/new-api-learning/relay/channel/ai360"
 	"github.com/asjfoajs/new-api-learning/relay/channel/lingyiwanwu"
@@ -342,71 +341,71 @@ func (a *Adaptor) ConvertEmbeddingRequest(c *gin.Context, info *relaycommon.Rela
 	return request, nil
 }
 
-func (a *Adaptor) ConvertAudioRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.AudioRequest) (io.Reader, error) {
-	a.ResponseFormat = request.ResponseFormat
-	if info.RelayMode == relayconstant.RelayModeAudioSpeech {
-		jsonData, err := json.Marshal(request)
-		if err != nil {
-			return nil, fmt.Errorf("error marshalling object: %w", err)
-		}
-		return bytes.NewReader(jsonData), nil
-	} else {
-		var requestBody bytes.Buffer
-		writer := multipart.NewWriter(&requestBody)
-
-		writer.WriteField("model", request.Model)
-
-		formData, err2 := common.ParseMultipartFormReusable(c)
-		if err2 != nil {
-			return nil, fmt.Errorf("error parsing multipart form: %w", err2)
-		}
-
-		// 打印类似 curl 命令格式的信息
-		logger.LogDebug(c.Request.Context(), fmt.Sprintf("--form 'model=\"%s\"'", request.Model))
-
-		// 遍历表单字段并打印输出
-		for key, values := range formData.Value {
-			if key == "model" {
-				continue
-			}
-			for _, value := range values {
-				writer.WriteField(key, value)
-				logger.LogDebug(c.Request.Context(), fmt.Sprintf("--form '%s=\"%s\"'", key, value))
-			}
-		}
-
-		// 从 formData 中获取文件
-		fileHeaders := formData.File["file"]
-		if len(fileHeaders) == 0 {
-			return nil, errors.New("file is required")
-		}
-
-		// 使用 formData 中的第一个文件
-		fileHeader := fileHeaders[0]
-		logger.LogDebug(c.Request.Context(), fmt.Sprintf("--form 'file=@\"%s\"' (size: %d bytes, content-type: %s)",
-			fileHeader.Filename, fileHeader.Size, fileHeader.Header.Get("Content-Type")))
-
-		file, err := fileHeader.Open()
-		if err != nil {
-			return nil, fmt.Errorf("error opening audio file: %v", err)
-		}
-		defer file.Close()
-
-		part, err := writer.CreateFormFile("file", fileHeader.Filename)
-		if err != nil {
-			return nil, errors.New("create form file failed")
-		}
-		if _, err := io.Copy(part, file); err != nil {
-			return nil, errors.New("copy file failed")
-		}
-
-		// 关闭 multipart 编写器以设置分界线
-		writer.Close()
-		c.Request.Header.Set("Content-Type", writer.FormDataContentType())
-		logger.LogDebug(c.Request.Context(), fmt.Sprintf("--header 'Content-Type: %s'", writer.FormDataContentType()))
-		return &requestBody, nil
-	}
-}
+//func (a *Adaptor) ConvertAudioRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.AudioRequest) (io.Reader, error) {
+//	a.ResponseFormat = request.ResponseFormat
+//	if info.RelayMode == relayconstant.RelayModeAudioSpeech {
+//		jsonData, err := json.Marshal(request)
+//		if err != nil {
+//			return nil, fmt.Errorf("error marshalling object: %w", err)
+//		}
+//		return bytes.NewReader(jsonData), nil
+//	} else {
+//		var requestBody bytes.Buffer
+//		writer := multipart.NewWriter(&requestBody)
+//
+//		writer.WriteField("model", request.Model)
+//
+//		formData, err2 := common.ParseMultipartFormReusable(c)
+//		if err2 != nil {
+//			return nil, fmt.Errorf("error parsing multipart form: %w", err2)
+//		}
+//
+//		// 打印类似 curl 命令格式的信息
+//		logger.LogDebug(c.Request.Context(), fmt.Sprintf("--form 'model=\"%s\"'", request.Model))
+//
+//		// 遍历表单字段并打印输出
+//		for key, values := range formData.Value {
+//			if key == "model" {
+//				continue
+//			}
+//			for _, value := range values {
+//				writer.WriteField(key, value)
+//				logger.LogDebug(c.Request.Context(), fmt.Sprintf("--form '%s=\"%s\"'", key, value))
+//			}
+//		}
+//
+//		// 从 formData 中获取文件
+//		fileHeaders := formData.File["file"]
+//		if len(fileHeaders) == 0 {
+//			return nil, errors.New("file is required")
+//		}
+//
+//		// 使用 formData 中的第一个文件
+//		fileHeader := fileHeaders[0]
+//		logger.LogDebug(c.Request.Context(), fmt.Sprintf("--form 'file=@\"%s\"' (size: %d bytes, content-type: %s)",
+//			fileHeader.Filename, fileHeader.Size, fileHeader.Header.Get("Content-Type")))
+//
+//		file, err := fileHeader.Open()
+//		if err != nil {
+//			return nil, fmt.Errorf("error opening audio file: %v", err)
+//		}
+//		defer file.Close()
+//
+//		part, err := writer.CreateFormFile("file", fileHeader.Filename)
+//		if err != nil {
+//			return nil, errors.New("create form file failed")
+//		}
+//		if _, err := io.Copy(part, file); err != nil {
+//			return nil, errors.New("copy file failed")
+//		}
+//
+//		// 关闭 multipart 编写器以设置分界线
+//		writer.Close()
+//		c.Request.Header.Set("Content-Type", writer.FormDataContentType())
+//		logger.LogDebug(c.Request.Context(), fmt.Sprintf("--header 'Content-Type: %s'", writer.FormDataContentType()))
+//		return &requestBody, nil
+//	}
+//}
 
 func (a *Adaptor) ConvertImageRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.ImageRequest) (any, error) {
 	switch info.RelayMode {

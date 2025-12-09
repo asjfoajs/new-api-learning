@@ -24,10 +24,10 @@ func (a *Adaptor) ConvertGeminiRequest(*gin.Context, *common.RelayInfo, *dto.Gem
 	return nil, errors.New("not implemented")
 }
 
-// ConvertAudioRequest implements channel.Adaptor.
-func (a *Adaptor) ConvertAudioRequest(c *gin.Context, info *common.RelayInfo, request dto.AudioRequest) (io.Reader, error) {
-	return nil, errors.New("not implemented")
-}
+//// ConvertAudioRequest implements channel.Adaptor.
+//func (a *Adaptor) ConvertAudioRequest(c *gin.Context, info *common.RelayInfo, request dto.AudioRequest) (io.Reader, error) {
+//	return nil, errors.New("not implemented")
+//}
 
 // ConvertClaudeRequest implements channel.Adaptor.
 func (a *Adaptor) ConvertClaudeRequest(c *gin.Context, info *common.RelayInfo, request *dto.ClaudeRequest) (any, error) {

@@ -502,24 +502,24 @@ func CountTokenRealtime(info *relaycommon.RelayInfo, request dto.RealtimeEvent, 
 			msgTokens := CountTextToken(request.Session.Instructions, model)
 			textToken += msgTokens
 		}
-	case dto.RealtimeEventResponseAudioDelta:
-		// count audio token
-		atk, err := CountAudioTokenOutput(request.Delta, info.OutputAudioFormat)
-		if err != nil {
-			return 0, 0, fmt.Errorf("error counting audio token: %v", err)
-		}
-		audioToken += atk
+	//case dto.RealtimeEventResponseAudioDelta:
+	//	// count audio token
+	//	atk, err := CountAudioTokenOutput(request.Delta, info.OutputAudioFormat)
+	//	if err != nil {
+	//		return 0, 0, fmt.Errorf("error counting audio token: %v", err)
+	//	}
+	//	audioToken += atk
 	case dto.RealtimeEventResponseAudioTranscriptionDelta, dto.RealtimeEventResponseFunctionCallArgumentsDelta:
 		// count text token
 		tkm := CountTextToken(request.Delta, model)
 		textToken += tkm
-	case dto.RealtimeEventInputAudioBufferAppend:
-		// count audio token
-		atk, err := CountAudioTokenInput(request.Audio, info.InputAudioFormat)
-		if err != nil {
-			return 0, 0, fmt.Errorf("error counting audio token: %v", err)
-		}
-		audioToken += atk
+	//case dto.RealtimeEventInputAudioBufferAppend:
+	//	// count audio token
+	//	atk, err := CountAudioTokenInput(request.Audio, info.InputAudioFormat)
+	//	if err != nil {
+	//		return 0, 0, fmt.Errorf("error counting audio token: %v", err)
+	//	}
+	//	audioToken += atk
 	case dto.RealtimeEventConversationItemCreated:
 		if request.Item != nil {
 			switch request.Item.Type {
@@ -592,27 +592,27 @@ func CountTTSToken(text string, model string) int {
 	}
 }
 
-func CountAudioTokenInput(audioBase64 string, audioFormat string) (int, error) {
-	if audioBase64 == "" {
-		return 0, nil
-	}
-	duration, err := parseAudio(audioBase64, audioFormat)
-	if err != nil {
-		return 0, err
-	}
-	return int(duration / 60 * 100 / 0.06), nil
-}
-
-func CountAudioTokenOutput(audioBase64 string, audioFormat string) (int, error) {
-	if audioBase64 == "" {
-		return 0, nil
-	}
-	duration, err := parseAudio(audioBase64, audioFormat)
-	if err != nil {
-		return 0, err
-	}
-	return int(duration / 60 * 200 / 0.24), nil
-}
+//func CountAudioTokenInput(audioBase64 string, audioFormat string) (int, error) {
+//	if audioBase64 == "" {
+//		return 0, nil
+//	}
+//	duration, err := parseAudio(audioBase64, audioFormat)
+//	if err != nil {
+//		return 0, err
+//	}
+//	return int(duration / 60 * 100 / 0.06), nil
+//}
+//
+//func CountAudioTokenOutput(audioBase64 string, audioFormat string) (int, error) {
+//	if audioBase64 == "" {
+//		return 0, nil
+//	}
+//	duration, err := parseAudio(audioBase64, audioFormat)
+//	if err != nil {
+//		return 0, err
+//	}
+//	return int(duration / 60 * 200 / 0.24), nil
+//}
 
 //func CountAudioToken(sec float64, audioType string) {
 //	if audioType == "input" {

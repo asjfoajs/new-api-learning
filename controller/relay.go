@@ -18,7 +18,6 @@ import (
 	relayconstant "github.com/asjfoajs/new-api-learning/relay/constant"
 	"github.com/asjfoajs/new-api-learning/relay/helper"
 	"github.com/asjfoajs/new-api-learning/service"
-	"github.com/asjfoajs/new-api-learning/setting"
 	"github.com/asjfoajs/new-api-learning/types"
 
 	"github.com/bytedance/gopkg/util/gopool"
@@ -36,8 +35,8 @@ func relayHandler(c *gin.Context, info *relaycommon.RelayInfo) *types.NewAPIErro
 		fallthrough
 	case relayconstant.RelayModeAudioTranslation:
 		fallthrough
-	case relayconstant.RelayModeAudioTranscription:
-		err = relay.AudioHelper(c, info)
+	//case relayconstant.RelayModeAudioTranscription:
+	//	err = relay.AudioHelper(c, info)
 	case relayconstant.RelayModeRerank:
 		err = relay.RerankHelper(c, info)
 	case relayconstant.RelayModeEmbeddings:
@@ -113,16 +112,16 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 		return
 	}
 
-	meta := request.GetTokenCountMeta()
+	//meta := request.GetTokenCountMeta()
 
-	if setting.ShouldCheckPromptSensitive() { //检查敏感词
-		contains, words := service.CheckSensitiveText(meta.CombineText)
-		if contains {
-			logger.LogWarn(c, fmt.Sprintf("user sensitive words detected: %s", strings.Join(words, ", ")))
-			newAPIError = types.NewError(err, types.ErrorCodeSensitiveWordsDetected)
-			return
-		}
-	}
+	//if setting.ShouldCheckPromptSensitive() { //检查敏感词
+	//	contains, words := service.CheckSensitiveText(meta.CombineText)
+	//	if contains {
+	//		logger.LogWarn(c, fmt.Sprintf("user sensitive words detected: %s", strings.Join(words, ", ")))
+	//		newAPIError = types.NewError(err, types.ErrorCodeSensitiveWordsDetected)
+	//		return
+	//	}
+	//}
 
 	// tokens, err := service.CountRequestToken(c, meta, relayInfo) //计算token数量
 	// if err != nil {
@@ -290,7 +289,8 @@ func processChannelError(c *gin.Context, channelError types.ChannelError, err *t
 	logger.LogError(c, fmt.Sprintf("channel error (channel #%d, status code: %d): %s", channelError.ChannelId, err.StatusCode, err.Error()))
 	// 不要使用context获取渠道信息，异步处理时可能会出现渠道信息不一致的情况
 	// do not use context to get channel info, there may be inconsistent channel info when processing asynchronously
-	if service.ShouldDisableChannel(channelError.ChannelId, err) && channelError.AutoBan {
+	if service.ShouldDisableChannel(channelError.ChannelId, err) {
+		//if service.ShouldDisableChannel(channelError.ChannelId, err) && channelError.AutoBan {
 		gopool.Go(func() {
 			//service.DisableChannel(channelError, err.Error())
 		})

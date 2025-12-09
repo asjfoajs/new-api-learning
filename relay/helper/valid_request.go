@@ -41,8 +41,8 @@ func GetAndValidateRequest(c *gin.Context, format types.RelayFormat) (request dt
 		request, err = GetAndValidateEmbeddingRequest(c, relayMode)
 	case types.RelayFormatRerank:
 		request, err = GetAndValidateRerankRequest(c)
-	case types.RelayFormatOpenAIAudio:
-		request, err = GetAndValidAudioRequest(c, relayMode)
+	//case types.RelayFormatOpenAIAudio:
+	//	request, err = GetAndValidAudioRequest(c, relayMode)
 	case types.RelayFormatOpenAIRealtime:
 		request = &dto.BaseRequest{}
 	default:
@@ -51,27 +51,27 @@ func GetAndValidateRequest(c *gin.Context, format types.RelayFormat) (request dt
 	return request, err
 }
 
-func GetAndValidAudioRequest(c *gin.Context, relayMode int) (*dto.AudioRequest, error) {
-	audioRequest := &dto.AudioRequest{}
-	err := common.UnmarshalBodyReusable(c, audioRequest)
-	if err != nil {
-		return nil, err
-	}
-	switch relayMode {
-	case relayconstant.RelayModeAudioSpeech:
-		if audioRequest.Model == "" {
-			return nil, errors.New("model is required")
-		}
-	default:
-		if audioRequest.Model == "" {
-			return nil, errors.New("model is required")
-		}
-		if audioRequest.ResponseFormat == "" {
-			audioRequest.ResponseFormat = "json"
-		}
-	}
-	return audioRequest, nil
-}
+//func GetAndValidAudioRequest(c *gin.Context, relayMode int) (*dto.AudioRequest, error) {
+//	audioRequest := &dto.AudioRequest{}
+//	err := common.UnmarshalBodyReusable(c, audioRequest)
+//	if err != nil {
+//		return nil, err
+//	}
+//	switch relayMode {
+//	case relayconstant.RelayModeAudioSpeech:
+//		if audioRequest.Model == "" {
+//			return nil, errors.New("model is required")
+//		}
+//	default:
+//		if audioRequest.Model == "" {
+//			return nil, errors.New("model is required")
+//		}
+//		if audioRequest.ResponseFormat == "" {
+//			audioRequest.ResponseFormat = "json"
+//		}
+//	}
+//	return audioRequest, nil
+//}
 
 func GetAndValidateRerankRequest(c *gin.Context) (*dto.RerankRequest, error) {
 	var rerankRequest *dto.RerankRequest

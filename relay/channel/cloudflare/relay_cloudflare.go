@@ -118,34 +118,34 @@ func cfHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Response)
 	return nil, usage
 }
 
-func cfSTTHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Response) (*types.NewAPIError, *dto.Usage) {
-	var cfResp CfAudioResponse
-	responseBody, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return types.NewError(err, types.ErrorCodeBadResponseBody), nil
-	}
-	service.CloseResponseBodyGracefully(resp)
-	err = json.Unmarshal(responseBody, &cfResp)
-	if err != nil {
-		return types.NewError(err, types.ErrorCodeBadResponseBody), nil
-	}
-
-	audioResp := &dto.AudioResponse{
-		Text: cfResp.Result.Text,
-	}
-
-	jsonResponse, err := json.Marshal(audioResp)
-	if err != nil {
-		return types.NewError(err, types.ErrorCodeBadResponseBody), nil
-	}
-	c.Writer.Header().Set("Content-Type", "application/json")
-	c.Writer.WriteHeader(resp.StatusCode)
-	_, _ = c.Writer.Write(jsonResponse)
-
-	usage := &dto.Usage{}
-	usage.PromptTokens = info.PromptTokens
-	usage.CompletionTokens = service.CountTextToken(cfResp.Result.Text, info.UpstreamModelName)
-	usage.TotalTokens = usage.PromptTokens + usage.CompletionTokens
-
-	return nil, usage
-}
+//func cfSTTHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Response) (*types.NewAPIError, *dto.Usage) {
+//	var cfResp CfAudioResponse
+//	responseBody, err := io.ReadAll(resp.Body)
+//	if err != nil {
+//		return types.NewError(err, types.ErrorCodeBadResponseBody), nil
+//	}
+//	service.CloseResponseBodyGracefully(resp)
+//	err = json.Unmarshal(responseBody, &cfResp)
+//	if err != nil {
+//		return types.NewError(err, types.ErrorCodeBadResponseBody), nil
+//	}
+//
+//	audioResp := &dto.AudioResponse{
+//		Text: cfResp.Result.Text,
+//	}
+//
+//	jsonResponse, err := json.Marshal(audioResp)
+//	if err != nil {
+//		return types.NewError(err, types.ErrorCodeBadResponseBody), nil
+//	}
+//	c.Writer.Header().Set("Content-Type", "application/json")
+//	c.Writer.WriteHeader(resp.StatusCode)
+//	_, _ = c.Writer.Write(jsonResponse)
+//
+//	usage := &dto.Usage{}
+//	usage.PromptTokens = info.PromptTokens
+//	usage.CompletionTokens = service.CountTextToken(cfResp.Result.Text, info.UpstreamModelName)
+//	usage.TotalTokens = usage.PromptTokens + usage.CompletionTokens
+//
+//	return nil, usage
+//}

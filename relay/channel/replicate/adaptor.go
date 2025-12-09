@@ -513,9 +513,9 @@ func (a *Adaptor) ConvertEmbeddingRequest(*gin.Context, *relaycommon.RelayInfo, 
 	return nil, errors.New("replicate adaptor: ConvertEmbeddingRequest is not implemented")
 }
 
-func (a *Adaptor) ConvertAudioRequest(*gin.Context, *relaycommon.RelayInfo, dto.AudioRequest) (io.Reader, error) {
-	return nil, errors.New("replicate adaptor: ConvertAudioRequest is not implemented")
-}
+//func (a *Adaptor) ConvertAudioRequest(*gin.Context, *relaycommon.RelayInfo, dto.AudioRequest) (io.Reader, error) {
+//	return nil, errors.New("replicate adaptor: ConvertAudioRequest is not implemented")
+//}
 
 func (a *Adaptor) ConvertOpenAIResponsesRequest(*gin.Context, *relaycommon.RelayInfo, dto.OpenAIResponsesRequest) (any, error) {
 	return nil, errors.New("replicate adaptor: ConvertOpenAIResponsesRequest is not implemented")

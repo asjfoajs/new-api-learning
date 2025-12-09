@@ -102,15 +102,15 @@ type RelayInfo struct {
 	IsFirstRequest         bool
 	AudioUsage             bool
 	ReasoningEffort        string
-	UserSetting            dto.UserSetting
-	UserEmail              string
-	UserQuota              int
-	RelayFormat            types.RelayFormat
-	SendResponseCount      int
-	FinalPreConsumedQuota  int  // 最终预消耗的配额
-	IsClaudeBetaQuery      bool // /v1/messages?beta=true
+	//UserSetting            dto.UserSetting
+	UserEmail             string
+	UserQuota             int
+	RelayFormat           types.RelayFormat
+	SendResponseCount     int
+	FinalPreConsumedQuota int  // 最终预消耗的配额
+	IsClaudeBetaQuery     bool // /v1/messages?beta=true
 
-	PriceData types.PriceData
+	//PriceData types.PriceData
 
 	Request dto.Request
 
@@ -216,10 +216,10 @@ func (info *RelayInfo) ToString() string {
 		fmt.Fprintf(b, "ReasoningEffort: %q, ", info.ReasoningEffort)
 	}
 
-	// Price data (non-sensitive)
-	if info.PriceData.UsePrice {
-		fmt.Fprintf(b, "PriceData{ %s }, ", info.PriceData.ToSetting())
-	}
+	//// Price data (non-sensitive)
+	//if info.PriceData.UsePrice {
+	//	fmt.Fprintf(b, "PriceData{ %s }, ", info.PriceData.ToSetting())
+	//}
 
 	// Channel metadata (mask ApiKey)
 	if info.ChannelMeta != nil {
@@ -420,10 +420,10 @@ func genBaseRelayInfo(c *gin.Context, request dto.Request) *RelayInfo {
 		info.RequestURLPath = "/v1" + info.RequestURLPath
 	}
 
-	userSetting, ok := common.GetContextKeyType[dto.UserSetting](c, constant.ContextKeyUserSetting)
-	if ok {
-		info.UserSetting = userSetting
-	}
+	//userSetting, ok := common.GetContextKeyType[dto.UserSetting](c, constant.ContextKeyUserSetting)
+	//if ok {
+	//	info.UserSetting = userSetting
+	//}
 
 	return info
 }
@@ -454,10 +454,10 @@ func GenRelayInfo(c *gin.Context, relayFormat types.RelayFormat, request dto.Req
 			return GenRelayInfoResponses(c, request), nil
 		}
 		return nil, errors.New("request is not a OpenAIResponsesRequest")
-	case types.RelayFormatTask:
-		return genBaseRelayInfo(c, nil), nil
-	case types.RelayFormatMjProxy:
-		return genBaseRelayInfo(c, nil), nil
+	//case types.RelayFormatTask:
+	//	return genBaseRelayInfo(c, nil), nil
+	//case types.RelayFormatMjProxy:
+	//	return genBaseRelayInfo(c, nil), nil
 	default:
 		return nil, errors.New("invalid relay format")
 	}

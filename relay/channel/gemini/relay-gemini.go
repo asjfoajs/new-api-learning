@@ -471,14 +471,14 @@ func CovertOpenAI2Gemini(c *gin.Context, textRequest dto.GeneralOpenAIRequest, i
 				if part.GetInputAudio().Data == "" {
 					return nil, fmt.Errorf("only base64 audio is supported in gemini")
 				}
-				base64String, err := service.DecodeBase64AudioData(part.GetInputAudio().Data)
-				if err != nil {
-					return nil, fmt.Errorf("decode base64 audio data failed: %s", err.Error())
-				}
+				//base64String, err := service.DecodeBase64AudioData(part.GetInputAudio().Data)
+				//if err != nil {
+				//	return nil, fmt.Errorf("decode base64 audio data failed: %s", err.Error())
+				//}
 				parts = append(parts, dto.GeminiPart{
 					InlineData: &dto.GeminiInlineData{
 						MimeType: "audio/" + part.GetInputAudio().Format,
-						Data:     base64String,
+						//Data:     base64String,
 					},
 				})
 			}

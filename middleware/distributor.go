@@ -10,7 +10,6 @@ import (
 
 	"github.com/asjfoajs/new-api-learning/common"
 	"github.com/asjfoajs/new-api-learning/constant"
-	"github.com/asjfoajs/new-api-learning/dto"
 	"github.com/asjfoajs/new-api-learning/model"
 	relayconstant "github.com/asjfoajs/new-api-learning/relay/constant"
 	"github.com/asjfoajs/new-api-learning/service"
@@ -144,92 +143,93 @@ func getModelFromRequest(c *gin.Context) (*ModelRequest, error) {
 func getModelRequest(c *gin.Context) (*ModelRequest, bool, error) {
 	var modelRequest ModelRequest
 	shouldSelectChannel := true
-	var err error
-	if strings.Contains(c.Request.URL.Path, "/mj/") {
-		relayMode := relayconstant.Path2RelayModeMidjourney(c.Request.URL.Path)
-		if relayMode == relayconstant.RelayModeMidjourneyTaskFetch ||
-			relayMode == relayconstant.RelayModeMidjourneyTaskFetchByCondition ||
-			relayMode == relayconstant.RelayModeMidjourneyNotify ||
-			relayMode == relayconstant.RelayModeMidjourneyTaskImageSeed {
-			shouldSelectChannel = false
-		} else {
-			midjourneyRequest := dto.MidjourneyRequest{}
-			err = common.UnmarshalBodyReusable(c, &midjourneyRequest)
-			if err != nil {
-				return nil, false, errors.New("无效的midjourney请求, " + err.Error())
-			}
-			midjourneyModel, mjErr, success := service.GetMjRequestModel(relayMode, &midjourneyRequest)
-			if mjErr != nil {
-				return nil, false, fmt.Errorf(mjErr.Description)
-			}
-			if midjourneyModel == "" {
-				if !success {
-					return nil, false, fmt.Errorf("无效的请求, 无法解析模型")
-				} else {
-					// task fetch, task fetch by condition, notify
-					shouldSelectChannel = false
-				}
-			}
-			modelRequest.Model = midjourneyModel
-		}
-		c.Set("relay_mode", relayMode)
-	} else if strings.Contains(c.Request.URL.Path, "/suno/") {
-		relayMode := relayconstant.Path2RelaySuno(c.Request.Method, c.Request.URL.Path)
-		if relayMode == relayconstant.RelayModeSunoFetch ||
-			relayMode == relayconstant.RelayModeSunoFetchByID {
-			shouldSelectChannel = false
-		} else {
-			modelName := service.CoverTaskActionToModelName(constant.TaskPlatformSuno, c.Param("action"))
-			modelRequest.Model = modelName
-		}
-		c.Set("platform", string(constant.TaskPlatformSuno))
-		c.Set("relay_mode", relayMode)
-	} else if strings.Contains(c.Request.URL.Path, "/v1/videos") {
-		//curl https://api.openai.com/v1/videos \
-		//  -H "Authorization: Bearer $OPENAI_API_KEY" \
-		//  -F "model=sora-2" \
-		//  -F "prompt=A calico cat playing a piano on stage"
-		//	-F input_reference="@image.jpg"
-		relayMode := relayconstant.RelayModeUnknown
-		if c.Request.Method == http.MethodPost {
-			relayMode = relayconstant.RelayModeVideoSubmit
-			req, err := getModelFromRequest(c)
-			if err != nil {
-				return nil, false, err
-			}
-			if req != nil {
-				modelRequest.Model = req.Model
-			}
-		} else if c.Request.Method == http.MethodGet {
-			relayMode = relayconstant.RelayModeVideoFetchByID
-			shouldSelectChannel = false
-		}
-		c.Set("relay_mode", relayMode)
-	} else if strings.Contains(c.Request.URL.Path, "/v1/video/generations") {
-		relayMode := relayconstant.RelayModeUnknown
-		if c.Request.Method == http.MethodPost {
-			req, err := getModelFromRequest(c)
-			if err != nil {
-				return nil, false, err
-			}
-			modelRequest.Model = req.Model
-			relayMode = relayconstant.RelayModeVideoSubmit
-		} else if c.Request.Method == http.MethodGet {
-			relayMode = relayconstant.RelayModeVideoFetchByID
-			shouldSelectChannel = false
-		}
-		if _, ok := c.Get("relay_mode"); !ok {
-			c.Set("relay_mode", relayMode)
-		}
-	} else if strings.HasPrefix(c.Request.URL.Path, "/v1beta/models/") || strings.HasPrefix(c.Request.URL.Path, "/v1/models/") {
-		// Gemini API 路径处理: /v1beta/models/gemini-2.0-flash:generateContent
-		relayMode := relayconstant.RelayModeGemini
-		modelName := extractModelNameFromGeminiPath(c.Request.URL.Path)
-		if modelName != "" {
-			modelRequest.Model = modelName
-		}
-		c.Set("relay_mode", relayMode)
-	} else if !strings.HasPrefix(c.Request.URL.Path, "/v1/audio/transcriptions") && !strings.Contains(c.Request.Header.Get("Content-Type"), "multipart/form-data") {
+	//var err error
+	//if strings.Contains(c.Request.URL.Path, "/mj/") {
+	//	relayMode := relayconstant.Path2RelayModeMidjourney(c.Request.URL.Path)
+	//	if relayMode == relayconstant.RelayModeMidjourneyTaskFetch ||
+	//		relayMode == relayconstant.RelayModeMidjourneyTaskFetchByCondition ||
+	//		relayMode == relayconstant.RelayModeMidjourneyNotify ||
+	//		relayMode == relayconstant.RelayModeMidjourneyTaskImageSeed {
+	//		shouldSelectChannel = false
+	//	} else {
+	//		midjourneyRequest := dto.MidjourneyRequest{}
+	//		err = common.UnmarshalBodyReusable(c, &midjourneyRequest)
+	//		if err != nil {
+	//			return nil, false, errors.New("无效的midjourney请求, " + err.Error())
+	//		}
+	//		midjourneyModel, mjErr, success := service.GetMjRequestModel(relayMode, &midjourneyRequest)
+	//		if mjErr != nil {
+	//			return nil, false, fmt.Errorf(mjErr.Description)
+	//		}
+	//		if midjourneyModel == "" {
+	//			if !success {
+	//				return nil, false, fmt.Errorf("无效的请求, 无法解析模型")
+	//			} else {
+	//				// task fetch, task fetch by condition, notify
+	//				shouldSelectChannel = false
+	//			}
+	//		}
+	//		modelRequest.Model = midjourneyModel
+	//	}
+	//	c.Set("relay_mode", relayMode)
+	//} else if strings.Contains(c.Request.URL.Path, "/suno/") {
+	//	relayMode := relayconstant.Path2RelaySuno(c.Request.Method, c.Request.URL.Path)
+	//	if relayMode == relayconstant.RelayModeSunoFetch ||
+	//		relayMode == relayconstant.RelayModeSunoFetchByID {
+	//		shouldSelectChannel = false
+	//	} else {
+	//		modelName := service.CoverTaskActionToModelName(constant.TaskPlatformSuno, c.Param("action"))
+	//		modelRequest.Model = modelName
+	//	}
+	//	c.Set("platform", string(constant.TaskPlatformSuno))
+	//	c.Set("relay_mode", relayMode)
+	//} else if strings.Contains(c.Request.URL.Path, "/v1/videos") {
+	//	//curl https://api.openai.com/v1/videos \
+	//	//  -H "Authorization: Bearer $OPENAI_API_KEY" \
+	//	//  -F "model=sora-2" \
+	//	//  -F "prompt=A calico cat playing a piano on stage"
+	//	//	-F input_reference="@image.jpg"
+	//	relayMode := relayconstant.RelayModeUnknown
+	//	if c.Request.Method == http.MethodPost {
+	//		relayMode = relayconstant.RelayModeVideoSubmit
+	//		req, err := getModelFromRequest(c)
+	//		if err != nil {
+	//			return nil, false, err
+	//		}
+	//		if req != nil {
+	//			modelRequest.Model = req.Model
+	//		}
+	//	} else if c.Request.Method == http.MethodGet {
+	//		relayMode = relayconstant.RelayModeVideoFetchByID
+	//		shouldSelectChannel = false
+	//	}
+	//	c.Set("relay_mode", relayMode)
+	//} else if strings.Contains(c.Request.URL.Path, "/v1/video/generations") {
+	//	relayMode := relayconstant.RelayModeUnknown
+	//	if c.Request.Method == http.MethodPost {
+	//		req, err := getModelFromRequest(c)
+	//		if err != nil {
+	//			return nil, false, err
+	//		}
+	//		modelRequest.Model = req.Model
+	//		relayMode = relayconstant.RelayModeVideoSubmit
+	//	} else if c.Request.Method == http.MethodGet {
+	//		relayMode = relayconstant.RelayModeVideoFetchByID
+	//		shouldSelectChannel = false
+	//	}
+	//	if _, ok := c.Get("relay_mode"); !ok {
+	//		c.Set("relay_mode", relayMode)
+	//	}
+	//} else if strings.HasPrefix(c.Request.URL.Path, "/v1beta/models/") || strings.HasPrefix(c.Request.URL.Path, "/v1/models/") {
+	//	// Gemini API 路径处理: /v1beta/models/gemini-2.0-flash:generateContent
+	//	relayMode := relayconstant.RelayModeGemini
+	//	modelName := extractModelNameFromGeminiPath(c.Request.URL.Path)
+	//	if modelName != "" {
+	//		modelRequest.Model = modelName
+	//	}
+	//	c.Set("relay_mode", relayMode)
+	//} else
+	if !strings.HasPrefix(c.Request.URL.Path, "/v1/audio/transcriptions") && !strings.Contains(c.Request.Header.Get("Content-Type"), "multipart/form-data") {
 		// 默认/chat/completions 会走到这里
 		req, err := getModelFromRequest(c) //=> 分析一下这个
 		if err != nil {

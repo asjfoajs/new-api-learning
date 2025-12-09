@@ -1,7 +1,6 @@
 package volcengine
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -43,64 +42,64 @@ func (a *Adaptor) ConvertClaudeRequest(c *gin.Context, info *relaycommon.RelayIn
 	return adaptor.ConvertClaudeRequest(c, info, req)
 }
 
-func (a *Adaptor) ConvertAudioRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.AudioRequest) (io.Reader, error) {
-	if info.RelayMode != constant.RelayModeAudioSpeech {
-		return nil, errors.New("unsupported audio relay mode")
-	}
-
-	appID, token, err := parseVolcengineAuth(info.ApiKey)
-	if err != nil {
-		return nil, err
-	}
-
-	voiceType := mapVoiceType(request.Voice)
-	speedRatio := request.Speed
-	encoding := mapEncoding(request.ResponseFormat)
-
-	c.Set(contextKeyResponseFormat, encoding)
-
-	volcRequest := VolcengineTTSRequest{
-		App: VolcengineTTSApp{
-			AppID:   appID,
-			Token:   token,
-			Cluster: "volcano_tts",
-		},
-		User: VolcengineTTSUser{
-			UID: "openai_relay_user",
-		},
-		Audio: VolcengineTTSAudio{
-			VoiceType:  voiceType,
-			Encoding:   encoding,
-			SpeedRatio: speedRatio,
-			Rate:       24000,
-		},
-		Request: VolcengineTTSReqInfo{
-			ReqID:     generateRequestID(),
-			Text:      request.Input,
-			Operation: "submit",
-			Model:     info.OriginModelName,
-		},
-	}
-
-	if len(request.Metadata) > 0 {
-		if err = json.Unmarshal(request.Metadata, &volcRequest); err != nil {
-			return nil, fmt.Errorf("error unmarshalling metadata to volcengine request: %w", err)
-		}
-	}
-
-	c.Set(contextKeyTTSRequest, volcRequest)
-
-	if volcRequest.Request.Operation == "submit" {
-		info.IsStream = true
-	}
-
-	jsonData, err := json.Marshal(volcRequest)
-	if err != nil {
-		return nil, fmt.Errorf("error marshalling volcengine request: %w", err)
-	}
-
-	return bytes.NewReader(jsonData), nil
-}
+//func (a *Adaptor) ConvertAudioRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.AudioRequest) (io.Reader, error) {
+//	if info.RelayMode != constant.RelayModeAudioSpeech {
+//		return nil, errors.New("unsupported audio relay mode")
+//	}
+//
+//	appID, token, err := parseVolcengineAuth(info.ApiKey)
+//	if err != nil {
+//		return nil, err
+//	}
+//
+//	voiceType := mapVoiceType(request.Voice)
+//	speedRatio := request.Speed
+//	encoding := mapEncoding(request.ResponseFormat)
+//
+//	c.Set(contextKeyResponseFormat, encoding)
+//
+//	volcRequest := VolcengineTTSRequest{
+//		App: VolcengineTTSApp{
+//			AppID:   appID,
+//			Token:   token,
+//			Cluster: "volcano_tts",
+//		},
+//		User: VolcengineTTSUser{
+//			UID: "openai_relay_user",
+//		},
+//		Audio: VolcengineTTSAudio{
+//			VoiceType:  voiceType,
+//			Encoding:   encoding,
+//			SpeedRatio: speedRatio,
+//			Rate:       24000,
+//		},
+//		Request: VolcengineTTSReqInfo{
+//			ReqID:     generateRequestID(),
+//			Text:      request.Input,
+//			Operation: "submit",
+//			Model:     info.OriginModelName,
+//		},
+//	}
+//
+//	if len(request.Metadata) > 0 {
+//		if err = json.Unmarshal(request.Metadata, &volcRequest); err != nil {
+//			return nil, fmt.Errorf("error unmarshalling metadata to volcengine request: %w", err)
+//		}
+//	}
+//
+//	c.Set(contextKeyTTSRequest, volcRequest)
+//
+//	if volcRequest.Request.Operation == "submit" {
+//		info.IsStream = true
+//	}
+//
+//	jsonData, err := json.Marshal(volcRequest)
+//	if err != nil {
+//		return nil, fmt.Errorf("error marshalling volcengine request: %w", err)
+//	}
+//
+//	return bytes.NewReader(jsonData), nil
+//}
 
 func (a *Adaptor) ConvertImageRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.ImageRequest) (any, error) {
 	switch info.RelayMode {

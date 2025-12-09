@@ -1,8 +1,6 @@
 package relay
 
 import (
-	"strconv"
-
 	"github.com/asjfoajs/new-api-learning/constant"
 	"github.com/asjfoajs/new-api-learning/relay/channel"
 	"github.com/asjfoajs/new-api-learning/relay/channel/ali"
@@ -29,16 +27,6 @@ import (
 	"github.com/asjfoajs/new-api-learning/relay/channel/replicate"
 	"github.com/asjfoajs/new-api-learning/relay/channel/siliconflow"
 	"github.com/asjfoajs/new-api-learning/relay/channel/submodel"
-	taskali "github.com/asjfoajs/new-api-learning/relay/channel/task/ali"
-	taskdoubao "github.com/asjfoajs/new-api-learning/relay/channel/task/doubao"
-	taskGemini "github.com/asjfoajs/new-api-learning/relay/channel/task/gemini"
-	"github.com/asjfoajs/new-api-learning/relay/channel/task/hailuo"
-	taskjimeng "github.com/asjfoajs/new-api-learning/relay/channel/task/jimeng"
-	"github.com/asjfoajs/new-api-learning/relay/channel/task/kling"
-	tasksora "github.com/asjfoajs/new-api-learning/relay/channel/task/sora"
-	"github.com/asjfoajs/new-api-learning/relay/channel/task/suno"
-	taskvertex "github.com/asjfoajs/new-api-learning/relay/channel/task/vertex"
-	taskVidu "github.com/asjfoajs/new-api-learning/relay/channel/task/vidu"
 	"github.com/asjfoajs/new-api-learning/relay/channel/tencent"
 	"github.com/asjfoajs/new-api-learning/relay/channel/vertex"
 	"github.com/asjfoajs/new-api-learning/relay/channel/volcengine"
@@ -46,7 +34,6 @@ import (
 	"github.com/asjfoajs/new-api-learning/relay/channel/xunfei"
 	"github.com/asjfoajs/new-api-learning/relay/channel/zhipu"
 	"github.com/asjfoajs/new-api-learning/relay/channel/zhipu_4v"
-	"github.com/gin-gonic/gin"
 )
 
 func GetAdaptor(apiType int) channel.Adaptor {
@@ -117,46 +104,6 @@ func GetAdaptor(apiType int) channel.Adaptor {
 		return &minimax.Adaptor{}
 	case constant.APITypeReplicate:
 		return &replicate.Adaptor{}
-	}
-	return nil
-}
-
-func GetTaskPlatform(c *gin.Context) constant.TaskPlatform {
-	channelType := c.GetInt("channel_type")
-	if channelType > 0 {
-		return constant.TaskPlatform(strconv.Itoa(channelType))
-	}
-	return constant.TaskPlatform(c.GetString("platform"))
-}
-
-func GetTaskAdaptor(platform constant.TaskPlatform) channel.TaskAdaptor {
-	switch platform {
-	//case constant.APITypeAIProxyLibrary:
-	//	return &aiproxy.Adaptor{}
-	case constant.TaskPlatformSuno:
-		return &suno.TaskAdaptor{}
-	}
-	if channelType, err := strconv.ParseInt(string(platform), 10, 64); err == nil {
-		switch channelType {
-		case constant.ChannelTypeAli:
-			return &taskali.TaskAdaptor{}
-		case constant.ChannelTypeKling:
-			return &kling.TaskAdaptor{}
-		case constant.ChannelTypeJimeng:
-			return &taskjimeng.TaskAdaptor{}
-		case constant.ChannelTypeVertexAi:
-			return &taskvertex.TaskAdaptor{}
-		case constant.ChannelTypeVidu:
-			return &taskVidu.TaskAdaptor{}
-		case constant.ChannelTypeDoubaoVideo:
-			return &taskdoubao.TaskAdaptor{}
-		case constant.ChannelTypeSora, constant.ChannelTypeOpenAI:
-			return &tasksora.TaskAdaptor{}
-		case constant.ChannelTypeGemini:
-			return &taskGemini.TaskAdaptor{}
-		case constant.ChannelTypeMiniMax:
-			return &hailuo.TaskAdaptor{}
-		}
 	}
 	return nil
 }

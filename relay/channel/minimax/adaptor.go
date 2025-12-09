@@ -1,10 +1,7 @@
 package minimax
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 
@@ -29,50 +26,50 @@ func (a *Adaptor) ConvertClaudeRequest(c *gin.Context, info *relaycommon.RelayIn
 	return nil, errors.New("not implemented")
 }
 
-func (a *Adaptor) ConvertAudioRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.AudioRequest) (io.Reader, error) {
-	if info.RelayMode != constant.RelayModeAudioSpeech {
-		return nil, errors.New("unsupported audio relay mode")
-	}
-
-	voiceID := request.Voice
-	speed := request.Speed
-	outputFormat := request.ResponseFormat
-
-	minimaxRequest := MiniMaxTTSRequest{
-		Model: info.OriginModelName,
-		Text:  request.Input,
-		VoiceSetting: VoiceSetting{
-			VoiceID: voiceID,
-			Speed:   speed,
-		},
-		AudioSetting: &AudioSetting{
-			Format: outputFormat,
-		},
-		OutputFormat: outputFormat,
-	}
-
-	// 同步扩展字段的厂商自定义metadata
-	if len(request.Metadata) > 0 {
-		if err := json.Unmarshal(request.Metadata, &minimaxRequest); err != nil {
-			return nil, fmt.Errorf("error unmarshalling metadata to minimax request: %w", err)
-		}
-	}
-
-	jsonData, err := json.Marshal(minimaxRequest)
-	if err != nil {
-		return nil, fmt.Errorf("error marshalling minimax request: %w", err)
-	}
-	if outputFormat != "hex" {
-		outputFormat = "url"
-	}
-
-	c.Set("response_format", outputFormat)
-
-	// Debug: log the request structure
-	// fmt.Printf("MiniMax TTS Request: %s\n", string(jsonData))
-
-	return bytes.NewReader(jsonData), nil
-}
+//func (a *Adaptor) ConvertAudioRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.AudioRequest) (io.Reader, error) {
+//	if info.RelayMode != constant.RelayModeAudioSpeech {
+//		return nil, errors.New("unsupported audio relay mode")
+//	}
+//
+//	voiceID := request.Voice
+//	speed := request.Speed
+//	outputFormat := request.ResponseFormat
+//
+//	minimaxRequest := MiniMaxTTSRequest{
+//		Model: info.OriginModelName,
+//		Text:  request.Input,
+//		VoiceSetting: VoiceSetting{
+//			VoiceID: voiceID,
+//			Speed:   speed,
+//		},
+//		AudioSetting: &AudioSetting{
+//			Format: outputFormat,
+//		},
+//		OutputFormat: outputFormat,
+//	}
+//
+//	// 同步扩展字段的厂商自定义metadata
+//	if len(request.Metadata) > 0 {
+//		if err := json.Unmarshal(request.Metadata, &minimaxRequest); err != nil {
+//			return nil, fmt.Errorf("error unmarshalling metadata to minimax request: %w", err)
+//		}
+//	}
+//
+//	jsonData, err := json.Marshal(minimaxRequest)
+//	if err != nil {
+//		return nil, fmt.Errorf("error marshalling minimax request: %w", err)
+//	}
+//	if outputFormat != "hex" {
+//		outputFormat = "url"
+//	}
+//
+//	c.Set("response_format", outputFormat)
+//
+//	// Debug: log the request structure
+//	// fmt.Printf("MiniMax TTS Request: %s\n", string(jsonData))
+//
+//	return bytes.NewReader(jsonData), nil
+//}
 
 func (a *Adaptor) ConvertImageRequest(c *gin.Context, info *relaycommon.RelayInfo, request dto.ImageRequest) (any, error) {
 	return request, nil
