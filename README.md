@@ -122,3 +122,4 @@ new-api-learning/
 1. Go 版本 >= 1.18
 2. 所有依赖已正确安装：`go mod download`
 3. 环境变量配置正确
+# new-api-demo
